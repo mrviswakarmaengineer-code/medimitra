@@ -1,0 +1,8 @@
+{
+  "name": "MediCare",
+  "description": "MediCare Android UI (Kotlin & Jetpack Compose) with role-based navigation, medicine catalog, e-prescriptions, and interactive preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
