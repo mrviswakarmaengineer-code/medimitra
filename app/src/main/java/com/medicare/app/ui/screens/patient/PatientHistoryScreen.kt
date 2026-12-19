@@ -30,7 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.medicare.app.i18n.stringsFor
 import com.medicare.app.model.DoseStatus
+import com.medicare.app.model.MediCareUiState
 import com.medicare.app.ui.components.FoodInstructionTag
 import com.medicare.app.ui.components.MediCareTopBar
 import com.medicare.app.ui.components.MetricSummaryCard
@@ -47,13 +49,14 @@ import com.medicare.app.ui.theme.MediCareGreenContainer
 import com.medicare.app.ui.theme.MediCareGreenSuccess
 import com.medicare.app.ui.theme.MediCareOutline
 import com.medicare.app.ui.theme.MediCareTextSecondary
-import com.medicare.app.viewmodel.MediCareUiState
 import com.medicare.app.voice.VoiceGuidanceTopic
 import com.medicare.app.voice.VoiceReminderPlayer
 import com.medicare.app.voice.VoiceReminderScripts
 
 @Composable
 fun PatientHistoryScreen(uiState: MediCareUiState) {
+    val strings = stringsFor(uiState.preferredLanguage)
+    val activePatient = uiState.activePatient
     val entries = uiState.activeHistoryEntries
     val taken = entries.count { it.status == DoseStatus.TAKEN }
     val other = entries.count { it.status != DoseStatus.TAKEN }
@@ -67,7 +70,7 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
     val speakHistory = {
         val msg = VoiceReminderScripts.buildGuidanceMessage(
             topic = VoiceGuidanceTopic.HISTORY,
-            patientFirstName = uiState.activePatient.fullName.substringBefore(' '),
+            patientFirstName = activePatient?.fullName?.substringBefore(' ') ?: "",
             language = uiState.preferredLanguage
         )
         voicePlayer.speak(msg, uiState.preferredLanguage)
@@ -75,10 +78,25 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         MediCareTopBar(
-            title = "Medicine History",
-            subtitle = "${uiState.activePatient.fullName} · Intake log",
+            title = strings.medicineHistoryTitle,
+            subtitle = activePatient?.let {
+                String.format(strings.intakeLogSubtitleTemplate, it.fullName)
+            } ?: strings.noPatientsYetTitle,
             onSpeakPage = speakHistory
         )
+
+        if (activePatient == null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(strings.noPatientsYetTitle, style = MaterialTheme.typography.titleLarge)
+            }
+            return
+        }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -87,7 +105,7 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
         ) {
             item {
                 VoiceSpeakButton(
-                    label = "Hear History Guide",
+                    label = strings.hearHistoryGuide,
                     large = true,
                     onClick = speakHistory,
                     modifier = Modifier.fillMaxWidth()
@@ -111,7 +129,7 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
                             tint = MediCareCrimson
                         )
                         Text(
-                            text = "Never double a missed dose. Wait for the next scheduled time or call your caregiver.",
+                            text = strings.safetyBannerHistory,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = MediCareCrimson
@@ -126,16 +144,16 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     MetricSummaryCard(
-                        title = "Taken",
+                        title = strings.metricTakenTitle,
                         value = taken.toString(),
-                        subtitle = "Patient confirmation",
+                        subtitle = strings.metricPatientConfirmation,
                         accentColor = MediCareGreenSuccess,
                         modifier = Modifier.weight(1f)
                     )
                     MetricSummaryCard(
-                        title = "Later / Missed",
+                        title = strings.metricLaterMissedTitle,
                         value = other.toString(),
-                        subtitle = "Caregiver notified",
+                        subtitle = strings.metricHelpAlertsLabel,
                         accentColor = MediCareBluePrimary,
                         modifier = Modifier.weight(1f)
                     )
@@ -145,7 +163,7 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
             if (entries.isEmpty()) {
                 item {
                     Text(
-                        text = "No dose history recorded yet for ${uiState.activePatient.fullName}.",
+                        text = String.format(strings.noHistoryRecordedTemplate, activePatient.fullName),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MediCareTextSecondary
                     )
@@ -158,6 +176,15 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
                     DoseStatus.SNOOZED -> MediCareAmberContainer to MediCareAmber
                     DoseStatus.MISSED, DoseStatus.HELP_REQUESTED -> MediCareCrimsonContainer to MediCareCrimson
                     DoseStatus.UPCOMING -> MediCareBlueLight to MediCareBluePrimary
+                }
+                val localizedConfirmed = when (entry.status) {
+                    DoseStatus.TAKEN -> String.format(strings.historyConfirmedByTemplate, activePatient.fullName)
+                    DoseStatus.SNOOZED -> String.format(strings.historySnoozedByTemplate, activePatient.fullName)
+                    DoseStatus.HELP_REQUESTED -> entry.confirmedBy.ifBlank {
+                        String.format(strings.historyHelpByTemplate, strings.statusHelpNeeded)
+                    }
+                    DoseStatus.MISSED -> strings.historyMissedNote
+                    DoseStatus.UPCOMING -> strings.statusDueNow
                 }
 
                 Card(
@@ -181,19 +208,27 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
+                                if (!uiState.hideMedicineNames) {
+                                    Text(
+                                        text = entry.medicineName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                } else {
+                                    Text(
+                                        text = "${entry.dosage} · ${strings.boxWord} ${entry.compartment.code}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                                 Text(
-                                    text = entry.medicineName,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "${entry.compartment.timeOfDay} · ${entry.scheduledTime}",
+                                    text = "${strings.timeOfDayName(entry.compartment)} · ${entry.scheduledTime}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MediCareTextSecondary
                                 )
                             }
                             StatusTag(
-                                text = entry.status.label,
+                                text = strings.doseStatusLabel(entry.status),
                                 containerColor = bg,
                                 contentColor = fg
                             )
@@ -204,7 +239,10 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            FoodInstructionTag(foodInstruction = entry.foodInstruction)
+                            FoodInstructionTag(
+                                foodInstruction = entry.foodInstruction,
+                                strings = strings
+                            )
                             Text(
                                 text = entry.actionTime,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -213,7 +251,7 @@ fun PatientHistoryScreen(uiState: MediCareUiState) {
                         }
 
                         Text(
-                            text = entry.confirmedBy,
+                            text = localizedConfirmed,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MediCareTextSecondary
                         )

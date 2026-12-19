@@ -1,13 +1,10 @@
 package com.medicare.app.ui.screens.shared
 
-import android.graphics.Bitmap
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,33 +16,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CameraAlt
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,68 +46,60 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.medicare.app.R
-import com.medicare.app.model.Gender
-import com.medicare.app.model.UserRole
-import com.medicare.app.model.VoiceLanguage
+import com.medicare.app.data.MediCareProgressEngine
+import com.medicare.app.i18n.stringsFor
+import com.medicare.app.model.MediCareUiState
+import com.medicare.app.ui.components.DiceAcknowledgementCard
 import com.medicare.app.ui.components.MediCareTopBar
+import com.medicare.app.ui.components.PatientProfileAvatar
+import com.medicare.app.ui.components.RecoveryCodeDialog
 import com.medicare.app.ui.components.StatusTag
-import com.medicare.app.ui.components.VoiceSpeakButton
-import com.medicare.app.ui.components.saveBitmapToInternalStorage
+import com.medicare.app.ui.theme.MediCareAmber
+import com.medicare.app.ui.theme.MediCareAmberContainer
 import com.medicare.app.ui.theme.MediCareBlueLight
 import com.medicare.app.ui.theme.MediCareBluePrimary
+import com.medicare.app.ui.theme.MediCareCrimson
 import com.medicare.app.ui.theme.MediCareGreenContainer
 import com.medicare.app.ui.theme.MediCareGreenSuccess
 import com.medicare.app.ui.theme.MediCareOutline
 import com.medicare.app.ui.theme.MediCareTextSecondary
-import com.medicare.app.viewmodel.MediCareUiState
+import com.medicare.app.viewmodel.PatientProfileDraft
 import com.medicare.app.voice.VoiceGuidanceTopic
 import com.medicare.app.voice.VoiceReminderPlayer
 import com.medicare.app.voice.VoiceReminderScripts
-import androidx.compose.runtime.DisposableEffect
 
 @Composable
 fun ProfileScreen(
     uiState: MediCareUiState,
-    onSelectPatient: (String) -> Unit,
-    onAddFamilyPatient: (fullName: String, age: Int, gender: Gender, relation: String, bloodGroup: String) -> Unit,
-    onRemoveFamilyPatient: (String) -> Unit,
-    onUpdatePatientDetails: (fullName: String, age: Int, gender: Gender) -> Unit,
-    onAddPrescriptionCapture: (title: String, doctorName: String, imageUri: String?) -> Unit,
-    onRemovePrescriptionCapture: (String) -> Unit,
-    onSelectLanguage: (VoiceLanguage) -> Unit,
+    onSavePatient: (PatientProfileDraft) -> Boolean,
+    onOpenManagePatients: () -> Unit,
+    onOpenManageMedicines: () -> Unit,
+    onOpenLanguageSettings: () -> Unit,
+    onRequirePinUnlock: (() -> Unit) -> Unit,
+    onLockManagement: () -> Unit,
+    onChangePin: (currentPin: String, newPin: String) -> Boolean,
+    onRegenerateRecoveryCode: (currentPin: String) -> String?,
     onToggleLargeText: () -> Unit,
     onToggleVoiceReminders: () -> Unit,
-    onToggleCaregiverAlerts: () -> Unit,
     onToggleBackgroundReminders: () -> Unit,
+    onToggleHideMedicineNames: () -> Unit,
     onTestBackgroundReminder: () -> Unit,
-    onSwitchRole: (UserRole) -> Unit,
     onPreviewSplash: () -> Unit = {}
 ) {
-    val user = uiState.currentUser
+    val strings = stringsFor(uiState.preferredLanguage)
     val activePatient = uiState.activePatient
-
-    var nameInput by remember(activePatient.id, activePatient.fullName) { mutableStateOf(activePatient.fullName) }
-    var ageInput by remember(activePatient.id, activePatient.age) { mutableStateOf(activePatient.age.toString()) }
-    var genderInput by remember(activePatient.id, activePatient.gender) { mutableStateOf(activePatient.gender) }
-
-    var showAddPatientForm by remember { mutableStateOf(false) }
-    var newPatientName by remember { mutableStateOf("") }
-    var newPatientAge by remember { mutableStateOf("") }
-    var newPatientGender by remember { mutableStateOf(Gender.FEMALE) }
-    var newPatientRelation by remember { mutableStateOf("Mother") }
-    var newPatientBloodGroup by remember { mutableStateOf("O+") }
-
-    var rxTitleInput by remember { mutableStateOf("") }
-    var rxDoctorInput by remember { mutableStateOf("") }
-    var lastCapturedBitmap by remember(activePatient.id) { mutableStateOf<Bitmap?>(null) }
+    var showEditPatientDialog by remember { mutableStateOf(false) }
+    var showChangePinDialog by remember { mutableStateOf(false) }
+    var showRegenCodeDialog by remember { mutableStateOf(false) }
+    var generatedCode by remember { mutableStateOf<String?>(null) }
 
     val context = LocalContext.current
     val voicePlayer = remember { VoiceReminderPlayer(context) }
@@ -123,40 +107,10 @@ fun ProfileScreen(
         onDispose { voicePlayer.shutdown() }
     }
 
-    val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicturePreview()
-    ) { bitmap ->
-        if (bitmap != null) {
-            lastCapturedBitmap = bitmap
-            val savedUri = saveBitmapToInternalStorage(context, bitmap, "rx_photo")
-            onAddPrescriptionCapture(
-                rxTitleInput.ifBlank { "Camera Prescription Photo" },
-                rxDoctorInput.ifBlank { "Verified Physician" },
-                savedUri
-            )
-            rxTitleInput = ""
-            rxDoctorInput = ""
-        }
-    }
-
-    val galleryLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            onAddPrescriptionCapture(
-                rxTitleInput.ifBlank { "Uploaded Prescription Image" },
-                rxDoctorInput.ifBlank { "Verified Physician" },
-                uri.toString()
-            )
-            rxTitleInput = ""
-            rxDoctorInput = ""
-        }
-    }
-
     val speakSettings = {
         val msg = VoiceReminderScripts.buildGuidanceMessage(
             topic = VoiceGuidanceTopic.HOME,
-            patientFirstName = activePatient.fullName.substringBefore(' '),
+            patientFirstName = activePatient?.fullName?.substringBefore(' ') ?: "",
             language = uiState.preferredLanguage
         )
         voicePlayer.speak(msg, uiState.preferredLanguage)
@@ -164,8 +118,8 @@ fun ProfileScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         MediCareTopBar(
-            title = "Profile & Settings",
-            subtitle = "${activePatient.fullName} · ${user.role.displayName}",
+            title = strings.profileSettingsTitle,
+            subtitle = activePatient?.fullName ?: strings.noPatientsYetTitle,
             onSpeakPage = speakSettings
         )
 
@@ -174,508 +128,259 @@ fun ProfileScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MediCareOutline)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            // Active Patient Profile Summary Card
+            if (activePatient != null) {
+                val computedAge = if (activePatient.dateOfBirth.isNotBlank()) {
+                    MediCareProgressEngine.calculateAgeFromDob(activePatient.dateOfBirth)
+                } else {
+                    activePatient.age
+                }
+                item {
+                    Card(
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MediCareOutline)
                     ) {
-                        Box(
+                        Column(
                             modifier = Modifier
-                                .size(60.dp)
-                                .clip(CircleShape)
-                                .background(MediCareBlueLight),
-                            contentAlignment = Alignment.Center
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Person,
-                                contentDescription = null,
-                                tint = MediCareBluePrimary,
-                                modifier = Modifier.size(32.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = activePatient.fullName,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Age ${activePatient.age} · ${activePatient.gender.label} · ${activePatient.relation} · Blood ${activePatient.bloodGroup}",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MediCareTextSecondary
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            StatusTag(
-                                text = "${uiState.familyPatients.size} Family Patients",
-                                containerColor = MediCareBlueLight,
-                                contentColor = MediCareBluePrimary
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                PatientProfileAvatar(
+                                    photoUri = activePatient.photoUri,
+                                    patientName = activePatient.fullName,
+                                    modifier = Modifier.size(68.dp)
+                                )
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = activePatient.fullName,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "${String.format(strings.calculatedAgeTemplate, computedAge)} · ${strings.genderLabel(activePatient.gender)}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MediCareTextSecondary
+                                    )
+                                    if (activePatient.dateOfBirth.isNotBlank()) {
+                                        Text(
+                                            text = "${strings.patientDobLabel}: ${activePatient.dateOfBirth}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MediCareTextSecondary
+                                        )
+                                    }
+                                    Text(
+                                        text = "${strings.bloodGroupOptionalLabel}: ${strings.bloodGroupLabel(activePatient.bloodGroup)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MediCareTextSecondary
+                                    )
+                                    if (activePatient.emergencyContactName.isNotBlank() || activePatient.emergencyContactPhone.isNotBlank()) {
+                                        Text(
+                                            text = "${strings.emergencyContactNameLabel}: ${
+                                                listOf(
+                                                    activePatient.emergencyContactName,
+                                                    activePatient.emergencyContactPhone
+                                                ).filter { it.isNotBlank() }.joinToString(" · ")
+                                            }",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MediCareBluePrimary,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    onRequirePinUnlock { showEditPatientDialog = true }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(46.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(strings.patientFormEditTitle, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
             }
 
-            // Family Patients Management Card (Multi-Patient Support)
+            // Patient & Medicine Management Shortcuts (PIN-Protected)
             item {
                 Card(
                     shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
                     border = BorderStroke(1.dp, MediCareOutline)
                 ) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            onClick = onOpenManagePatients,
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Rounded.Group, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(strings.managePatientsBtn, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = onOpenManageMedicines,
+                            enabled = activePatient != null,
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Icon(Icons.Rounded.Medication, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(strings.manageMedicinesBtn, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Local Management PIN Security Card
+            item {
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, MediCareOutline)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Family Patients (${uiState.familyPatients.size})",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            OutlinedButton(
-                                onClick = { showAddPatientForm = !showAddPatientForm },
-                                shape = RoundedCornerShape(10.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Add,
+                                    imageVector = if (uiState.isManagementUnlocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    tint = if (uiState.isManagementUnlocked) MediCareGreenSuccess else MediCareAmber
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(if (showAddPatientForm) "Close" else "Add Patient")
+                                Text(
+                                    text = strings.pinProtectionTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
+                            StatusTag(
+                                text = if (uiState.isManagementUnlocked) strings.pinUnlockedBadge else strings.pinLockedBadge,
+                                containerColor = if (uiState.isManagementUnlocked) MediCareGreenContainer else MediCareAmberContainer,
+                                contentColor = if (uiState.isManagementUnlocked) MediCareGreenSuccess else MediCareAmber
+                            )
                         }
-
-                        uiState.familyPatients.forEach { member ->
-                            val isActive = member.id == uiState.activePatientId
-                            val medCount = uiState.schedules.count { it.patientId == member.id && it.isActive }
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onSelectPatient(member.id) },
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isActive) MediCareBlueLight else MaterialTheme.colorScheme.surface
-                                ),
-                                border = BorderStroke(
-                                    width = if (isActive) 2.dp else 1.dp,
-                                    color = if (isActive) MediCareBluePrimary else MediCareOutline
-                                )
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                        Text(
+                            text = strings.unlockManagementSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MediCareTextSecondary
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (uiState.isManagementUnlocked) {
+                                OutlinedButton(
+                                    onClick = onLockManagement,
+                                    modifier = Modifier.weight(1f).height(44.dp),
+                                    shape = RoundedCornerShape(10.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = member.fullName,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            text = "${member.relation} · Age ${member.age} · ${member.gender.label} · $medCount meds",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MediCareTextSecondary
-                                        )
-                                    }
-                                    if (isActive) {
-                                        StatusTag(
-                                            text = "Active",
-                                            containerColor = MediCareGreenContainer,
-                                            contentColor = MediCareGreenSuccess
-                                        )
-                                    } else {
-                                        TextButton(onClick = { onSelectPatient(member.id) }) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Check,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Select")
-                                        }
-                                    }
-                                    if (uiState.familyPatients.size > 1) {
-                                        IconButton(onClick = { onRemoveFamilyPatient(member.id) }) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.DeleteOutline,
-                                                contentDescription = "Remove family patient"
-                                            )
-                                        }
-                                    }
+                                    Text(strings.lockManagementBtn, maxLines = 1)
+                                }
+                            } else {
+                                Button(
+                                    onClick = { onRequirePinUnlock {} },
+                                    modifier = Modifier.weight(1f).height(44.dp),
+                                    shape = RoundedCornerShape(10.dp)
+                                ) {
+                                    Text(strings.unlockBtn, maxLines = 1)
                                 }
                             }
-                        }
-
-                        if (showAddPatientForm) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(MediCareBlueLight)
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            OutlinedButton(
+                                onClick = { showChangePinDialog = true },
+                                modifier = Modifier.weight(1f).height(44.dp),
+                                shape = RoundedCornerShape(10.dp)
                             ) {
+                                Text(strings.changePinBtn, maxLines = 1)
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = { showRegenCodeDialog = true },
+                            modifier = Modifier.fillMaxWidth().height(44.dp),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(strings.recoveryCodeTitle)
+                        }
+                    }
+                }
+            }
+
+            // Language Settings Shortcut
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenLanguageSettings),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MediCareBlueLight),
+                    border = BorderStroke(1.5.dp, MediCareBluePrimary)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Language,
+                                contentDescription = null,
+                                tint = MediCareBluePrimary,
+                                modifier = Modifier.size(30.dp)
+                            )
+                            Column {
                                 Text(
-                                    text = "Add Family Patient",
+                                    text = strings.languageSettingsTitle,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MediCareBluePrimary
                                 )
-                                OutlinedTextField(
-                                    value = newPatientName,
-                                    onValueChange = { newPatientName = it },
-                                    label = { Text("Patient Full Name *") },
-                                    placeholder = { Text("e.g. Suresh Sharma") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedTextField(
-                                        value = newPatientAge,
-                                        onValueChange = { input ->
-                                            newPatientAge = input.filter { it.isDigit() }.take(3)
-                                        },
-                                        label = { Text("Age *") },
-                                        singleLine = true,
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
-                                    )
-                                    OutlinedTextField(
-                                        value = newPatientRelation,
-                                        onValueChange = { newPatientRelation = it },
-                                        label = { Text("Relation") },
-                                        placeholder = { Text("Grandfather") },
-                                        singleLine = true,
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
-                                    )
-                                }
-                                OutlinedTextField(
-                                    value = newPatientBloodGroup,
-                                    onValueChange = { newPatientBloodGroup = it },
-                                    label = { Text("Blood Group") },
-                                    singleLine = true,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Gender.entries.forEach { g ->
-                                        FilterChip(
-                                            selected = newPatientGender == g,
-                                            onClick = { newPatientGender = g },
-                                            label = { Text(g.label) }
-                                        )
-                                    }
-                                }
-                                Button(
-                                    onClick = {
-                                        val parsedAge = newPatientAge.toIntOrNull() ?: 65
-                                        onAddFamilyPatient(
-                                            newPatientName,
-                                            parsedAge,
-                                            newPatientGender,
-                                            newPatientRelation,
-                                            newPatientBloodGroup
-                                        )
-                                        newPatientName = ""
-                                        newPatientAge = ""
-                                        showAddPatientForm = false
-                                    },
-                                    enabled = newPatientName.isNotBlank() && newPatientAge.isNotBlank(),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(48.dp),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Text("Add to Family")
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Patient Details Editor: Name, Gender, Age
-            item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MediCareOutline)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = "Edit Details · ${activePatient.fullName}",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        OutlinedTextField(
-                            value = nameInput,
-                            onValueChange = { nameInput = it },
-                            label = { Text("Patient Full Name") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-
-                        OutlinedTextField(
-                            value = ageInput,
-                            onValueChange = { input ->
-                                ageInput = input.filter { it.isDigit() }.take(3)
-                            },
-                            label = { Text("Age (Years)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-
-                        Text(
-                            text = "Gender",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Gender.entries.forEach { g ->
-                                FilterChip(
-                                    selected = genderInput == g,
-                                    onClick = { genderInput = g },
-                                    label = { Text(g.label) }
+                                Text(
+                                    text = "${uiState.preferredLanguage.nativeLabel} · ${strings.languageSettingsSubtitle}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MediCareTextSecondary
                                 )
                             }
                         }
-
-                        Button(
-                            onClick = {
-                                val parsedAge = ageInput.toIntOrNull() ?: activePatient.age
-                                onUpdatePatientDetails(nameInput, parsedAge, genderInput)
-                            },
-                            enabled = nameInput.isNotBlank() && ageInput.isNotBlank(),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(50.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text("Save Patient Details")
-                        }
-                    }
-                }
-            }
-
-            // Capture Prescription Image Card
-            item {
-                Card(
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MediCareOutline)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = "Prescription Images · ${activePatient.fullName}",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Capture or attach a photo of the doctor's verified prescription for ${activePatient.fullName}.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MediCareTextSecondary
-                        )
-
-                        OutlinedTextField(
-                            value = rxTitleInput,
-                            onValueChange = { rxTitleInput = it },
-                            label = { Text("Prescription Label (Optional)") },
-                            placeholder = { Text("e.g. Monthly BP & Sugar Rx") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-
-                        OutlinedTextField(
-                            value = rxDoctorInput,
-                            onValueChange = { rxDoctorInput = it },
-                            label = { Text("Prescribing Doctor (Optional)") },
-                            placeholder = { Text("e.g. Dr. Priya Nair") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Button(
-                                onClick = { cameraLauncher.launch(null) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.CameraAlt,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Capture Photo")
-                            }
-                            OutlinedButton(
-                                onClick = { galleryLauncher.launch("image/*") },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PhotoLibrary,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Gallery")
-                            }
-                        }
-
-                        lastCapturedBitmap?.let { bmp ->
-                            Image(
-                                bitmap = bmp.asImageBitmap(),
-                                contentDescription = "Captured prescription preview",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(160.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                            )
-                        }
-
-                        uiState.activeCapturedPrescriptions.forEach { rx ->
-                            Card(
-                                shape = RoundedCornerShape(12.dp),
-                                colors = CardDefaults.cardColors(containerColor = MediCareBlueLight)
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Description,
-                                        contentDescription = null,
-                                        tint = MediCareBluePrimary
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = rx.title,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = "${rx.doctorName} · ${rx.capturedAt}",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MediCareTextSecondary
-                                        )
-                                    }
-                                    IconButton(onClick = { onRemovePrescriptionCapture(rx.id) }) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.DeleteOutline,
-                                            contentDescription = "Remove prescription"
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            item {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MediCareOutline)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Family Caregiver Contact",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = user.linkedPersonName,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = user.linkedPersonPhone,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MediCareTextSecondary
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = strings.navLanguage,
+                            tint = MediCareBluePrimary
                         )
                     }
                 }
             }
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Voice Language (TTS)",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    VoiceSpeakButton(
-                        label = "Test Voice",
-                        onClick = speakSettings
-                    )
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(VoiceLanguage.entries) { language ->
-                        FilterChip(
-                            selected = uiState.preferredLanguage == language,
-                            onClick = { onSelectLanguage(language) },
-                            label = { Text("${language.displayName} (${language.nativeLabel})") }
-                        )
-                    }
-                }
-            }
-
+            // Accessibility Toggles
             item {
                 Card(
                     shape = RoundedCornerShape(16.dp),
@@ -687,26 +392,26 @@ fun ProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         SettingSwitchRow(
-                            title = "Extra-Large Elderly Text",
-                            subtitle = "High-visibility font scaling",
+                            title = strings.settingLargeTextTitle,
+                            subtitle = strings.settingLargeTextSubtitle,
                             checked = uiState.largeTextMode,
                             onToggle = onToggleLargeText
                         )
                         SettingSwitchRow(
-                            title = "Voice Reminders",
-                            subtitle = "Speak medicine, box A–D & food timing",
+                            title = strings.settingVoiceTitle,
+                            subtitle = strings.settingVoiceSubtitle,
                             checked = uiState.voiceRemindersEnabled,
                             onToggle = onToggleVoiceReminders
                         )
                         SettingSwitchRow(
-                            title = "Family Caregiver Alerts",
-                            subtitle = "Notify caregiver on missed doses or help",
-                            checked = uiState.caregiverAlertsEnabled,
-                            onToggle = onToggleCaregiverAlerts
+                            title = strings.settingHideMedNamesTitle,
+                            subtitle = strings.settingHideMedNamesSubtitle,
+                            checked = uiState.hideMedicineNames,
+                            onToggle = onToggleHideMedicineNames
                         )
                         SettingSwitchRow(
-                            title = "Offline Background Reminders",
-                            subtitle = "Ring, vibrate & speak even when app is closed",
+                            title = strings.settingBackgroundAlarmsTitle,
+                            subtitle = strings.settingBackgroundAlarmsSubtitle,
                             checked = uiState.backgroundRemindersEnabled,
                             onToggle = onToggleBackgroundReminders
                         )
@@ -717,38 +422,13 @@ fun ProfileScreen(
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Test Background Reminder (5s)")
+                            Text(strings.btnTestBackgroundReminder)
                         }
                     }
                 }
             }
 
-            item {
-                Text(
-                    text = "Switch View Mode",
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    UserRole.entries.forEach { role ->
-                        OutlinedButton(
-                            onClick = { onSwitchRole(role) },
-                            enabled = role != user.role,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Text(role.displayName, maxLines = 1)
-                        }
-                    }
-                }
-            }
-
-            // Dedicated About MediMitra Section
+            // About MediMitra Section with Official DICE Logo
             item {
                 Card(
                     shape = RoundedCornerShape(18.dp),
@@ -759,7 +439,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -767,7 +447,7 @@ fun ProfileScreen(
                         ) {
                             Image(
                                 painter = painterResource(id = R.drawable.medimitra_logo),
-                                contentDescription = "MediMitra Logo",
+                                contentDescription = strings.appName,
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .size(52.dp)
@@ -776,37 +456,21 @@ fun ProfileScreen(
                             )
                             Column {
                                 Text(
-                                    text = "About MediMitra",
+                                    text = strings.aboutMediMitraTitle,
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MediCareBluePrimary
                                 )
                                 Text(
-                                    text = "MediMitra — Your Trusted Medicine Companion",
+                                    text = "${strings.appName} — ${strings.tagline}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
                         }
-                        Text(
-                            text = "Developed under the DICE Program at Kuppam Engineering College, Kuppam.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MediCareTextSecondary
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MediCareBlueLight.copy(alpha = 0.5f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "Reserved for officially approved DICE logo",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MediCareTextSecondary
-                            )
-                        }
+
+                        DiceAcknowledgementCard(diceLogoContentDesc = strings.diceLogoContentDesc)
+
                         OutlinedButton(
                             onClick = onPreviewSplash,
                             modifier = Modifier
@@ -814,12 +478,143 @@ fun ProfileScreen(
                                 .height(46.dp),
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("View Splash Screen")
+                            Text(strings.btnViewSplashScreen)
                         }
                     }
                 }
             }
         }
+    }
+
+    if (showEditPatientDialog && activePatient != null) {
+        PatientProfileFormDialog(
+            strings = strings,
+            initialPatient = activePatient,
+            defaultLanguage = uiState.preferredLanguage,
+            onDismiss = { showEditPatientDialog = false },
+            onSave = { draft ->
+                if (onSavePatient(draft)) {
+                    showEditPatientDialog = false
+                }
+            }
+        )
+    }
+
+    if (showChangePinDialog) {
+        var currentPin by remember { mutableStateOf("") }
+        var newPin by remember { mutableStateOf("") }
+        var confirmPin by remember { mutableStateOf("") }
+        var errorMsg by remember { mutableStateOf<String?>(null) }
+
+        AlertDialog(
+            onDismissRequest = { showChangePinDialog = false },
+            title = { Text(strings.changePinBtn, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = currentPin,
+                        onValueChange = { currentPin = it.filter { c -> c.isDigit() }.take(8); errorMsg = null },
+                        label = { Text(strings.currentPinLabel) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = newPin,
+                        onValueChange = { newPin = it.filter { c -> c.isDigit() }.take(8); errorMsg = null },
+                        label = { Text(strings.newPinLabel) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = confirmPin,
+                        onValueChange = { confirmPin = it.filter { c -> c.isDigit() }.take(8); errorMsg = null },
+                        label = { Text(strings.confirmPinLabel) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (errorMsg != null) {
+                        Text(errorMsg!!, color = MediCareCrimson, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    when {
+                        newPin.length < 4 -> errorMsg = strings.pinTooShortError
+                        newPin != confirmPin -> errorMsg = strings.pinMismatchError
+                        onChangePin(currentPin, newPin) -> showChangePinDialog = false
+                        else -> errorMsg = strings.pinInvalidError
+                    }
+                }) {
+                    Text(strings.changePinBtn)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showChangePinDialog = false }) {
+                    Text(strings.btnCancel)
+                }
+            }
+        )
+    }
+
+    if (showRegenCodeDialog) {
+        var currentPin by remember { mutableStateOf("") }
+        var errorMsg by remember { mutableStateOf<String?>(null) }
+
+        AlertDialog(
+            onDismissRequest = { showRegenCodeDialog = false },
+            title = { Text(strings.recoveryCodeTitle, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(strings.unlockManagementSubtitle, style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = currentPin,
+                        onValueChange = { currentPin = it.filter { c -> c.isDigit() }.take(8); errorMsg = null },
+                        label = { Text(strings.currentPinLabel) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (errorMsg != null) {
+                        Text(errorMsg!!, color = MediCareCrimson, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val code = onRegenerateRecoveryCode(currentPin)
+                    if (code != null) {
+                        showRegenCodeDialog = false
+                        generatedCode = code
+                    } else {
+                        errorMsg = strings.pinInvalidError
+                    }
+                }) {
+                    Text(strings.btnContinue)
+                }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showRegenCodeDialog = false }) {
+                    Text(strings.btnCancel)
+                }
+            }
+        )
+    }
+
+    val codeToShow = generatedCode
+    if (codeToShow != null) {
+        RecoveryCodeDialog(
+            strings = strings,
+            recoveryCode = codeToShow,
+            onDismiss = { generatedCode = null }
+        )
     }
 }
 

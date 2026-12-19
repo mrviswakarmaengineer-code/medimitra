@@ -20,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.medicare.app.i18n.stringsFor
 import com.medicare.app.model.FoodInstruction
+import com.medicare.app.model.VoiceLanguage
 import com.medicare.app.ui.components.FoodTimingIllustration
 import com.medicare.app.ui.components.MediCareTopBar
 import com.medicare.app.ui.theme.MediCareBlueLight
@@ -38,13 +41,16 @@ import com.medicare.app.ui.theme.MediCareTextSecondary
 @Composable
 fun FoodTimingScreen(
     selectedFoodInstruction: FoodInstruction,
-    onSelectFoodInstruction: (FoodInstruction) -> Unit,
+    customFoodInstruction: String,
+    language: VoiceLanguage = VoiceLanguage.ENGLISH,
+    onSelectFoodInstruction: (FoodInstruction, String) -> Unit,
     onConfirm: () -> Unit
 ) {
+    val strings = stringsFor(language)
     Column(modifier = Modifier.fillMaxSize()) {
         MediCareTopBar(
-            title = "Food Timing",
-            subtitle = "Select when to take this medicine",
+            title = strings.foodTimingTitle,
+            subtitle = strings.foodTimingSubtitle,
             showBack = true,
             onBack = onConfirm
         )
@@ -59,7 +65,7 @@ fun FoodTimingScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSelectFoodInstruction(option) },
+                        .clickable { onSelectFoodInstruction(option, customFoodInstruction) },
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = if (selected) MediCareBlueLight else MaterialTheme.colorScheme.surface
@@ -77,7 +83,7 @@ fun FoodTimingScreen(
                     ) {
                         RadioButton(
                             selected = selected,
-                            onClick = { onSelectFoodInstruction(option) }
+                            onClick = { onSelectFoodInstruction(option, customFoodInstruction) }
                         )
                         FoodTimingIllustration(
                             foodInstruction = option,
@@ -86,17 +92,30 @@ fun FoodTimingScreen(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = option.label,
+                                text = strings.foodLabel(option),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = option.shortNote,
+                                text = strings.foodNote(option),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MediCareTextSecondary
                             )
                         }
                     }
+                }
+            }
+
+            if (selectedFoodInstruction == FoodInstruction.CUSTOM) {
+                item {
+                    OutlinedTextField(
+                        value = customFoodInstruction,
+                        onValueChange = { onSelectFoodInstruction(FoodInstruction.CUSTOM, it) },
+                        label = { Text(strings.customFoodInstructionLabel) },
+                        placeholder = { Text(strings.customFoodInstructionPlaceholder) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp)
+                    )
                 }
             }
 
@@ -109,7 +128,10 @@ fun FoodTimingScreen(
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text(
-                        text = "Confirm: ${selectedFoodInstruction.label}",
+                        text = String.format(
+                            strings.confirmFoodTimingTemplate,
+                            strings.foodLabel(selectedFoodInstruction)
+                        ),
                         style = MaterialTheme.typography.titleMedium
                     )
                 }

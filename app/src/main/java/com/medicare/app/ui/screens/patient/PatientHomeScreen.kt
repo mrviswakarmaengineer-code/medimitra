@@ -1,7 +1,8 @@
 package com.medicare.app.ui.screens.patient
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,51 +15,48 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.medicare.app.i18n.stringsFor
 import com.medicare.app.model.BoxCompartment
-import com.medicare.app.model.DoseStatus
-import com.medicare.app.model.UserRole
-import com.medicare.app.ui.components.FoodInstructionTag
-import com.medicare.app.ui.components.FoodTimingIllustration
+import com.medicare.app.model.DailyDoseInstance
+import com.medicare.app.model.MediCareUiState
+import com.medicare.app.ui.components.CurrentMedicineHomeCard
 import com.medicare.app.ui.components.MediCareTopBar
-import com.medicare.app.ui.components.MedicinePhotoCard
+import com.medicare.app.ui.components.PatientProfileAvatar
 import com.medicare.app.ui.components.PhysicalBoxGrid
-import com.medicare.app.ui.components.TimeOfDayIllustration
 import com.medicare.app.ui.components.VoiceSpeakButton
-import com.medicare.app.ui.components.boxPaletteFor
 import com.medicare.app.ui.theme.MediCareBlueLight
 import com.medicare.app.ui.theme.MediCareBluePrimary
 import com.medicare.app.ui.theme.MediCareGreenContainer
 import com.medicare.app.ui.theme.MediCareGreenSuccess
-import com.medicare.app.ui.theme.MediCareOutline
 import com.medicare.app.ui.theme.MediCareTextSecondary
-import com.medicare.app.viewmodel.MediCareUiState
 import com.medicare.app.voice.VoiceGuidanceTopic
 import com.medicare.app.voice.VoiceReminderPlayer
 import com.medicare.app.voice.VoiceReminderScripts
@@ -66,21 +64,24 @@ import com.medicare.app.voice.VoiceReminderScripts
 @Composable
 fun PatientHomeScreen(
     uiState: MediCareUiState,
-    onSelectPatient: (String) -> Unit,
-    onOpenAddFamilyPatient: () -> Unit,
-    onOpenSchedule: () -> Unit,
-    onOpenReminder: (String) -> Unit,
-    onOpenAddMedicine: () -> Unit,
     onOpenBoxSection: (BoxCompartment) -> Unit,
-    onOpenHistory: () -> Unit
+    onSwitchPatientClick: () -> Unit,
+    onOpenReminder: (scheduleId: String, slotTime: String) -> Unit,
+    onTaken: (scheduleId: String, slotTime: String) -> Unit,
+    onSnooze: (scheduleId: String, slotTime: String) -> Unit,
+    onNeedHelp: (scheduleId: String, reason: String, slotTime: String) -> Unit,
+    onAddMedicineClick: () -> Unit
 ) {
     val activePatient = uiState.activePatient
-    val active = uiState.activeSchedules
-    val taken = uiState.takenTodayCount
-    val nextDue = active.firstOrNull {
-        it.status == DoseStatus.UPCOMING || it.status == DoseStatus.SNOOZED
-    } ?: active.firstOrNull()
-    val isCaregiver = uiState.currentUser.role == UserRole.CAREGIVER
+    val strings = stringsFor(uiState.preferredLanguage)
+    val progress = uiState.todayProgress
+    val progressRatio = if (progress.total > 0) {
+        progress.completed.toFloat() / progress.total.toFloat()
+    } else {
+        0f
+    }
+
+    var helpTargetInstance by remember { mutableStateOf<DailyDoseInstance?>(null) }
 
     val context = LocalContext.current
     val voicePlayer = remember { VoiceReminderPlayer(context) }
@@ -88,353 +89,285 @@ fun PatientHomeScreen(
         onDispose { voicePlayer.shutdown() }
     }
 
-    val speakHome = {
-        val message = if (nextDue != null && !isCaregiver) {
-            VoiceReminderScripts.buildSpokenMessage(nextDue, uiState.preferredLanguage)
-        } else {
-            VoiceReminderScripts.buildGuidanceMessage(
-                topic = VoiceGuidanceTopic.HOME,
-                patientFirstName = activePatient.fullName.substringBefore(' '),
-                language = uiState.preferredLanguage
+    if (activePatient == null) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            MediCareTopBar(
+                title = strings.appName,
+                subtitle = strings.noPatientsYetTitle,
+                showBrandLogo = true
             )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = strings.noPatientsYetTitle,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = strings.noPatientsYetSubtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MediCareTextSecondary
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Button(onClick = onSwitchPatientClick, shape = RoundedCornerShape(14.dp)) {
+                    Text(strings.managePatientsBtn, fontWeight = FontWeight.Bold)
+                }
+            }
         }
+        return
+    }
+
+    val speakHome = {
+        val message = VoiceReminderScripts.buildGuidanceMessage(
+            topic = VoiceGuidanceTopic.HOME,
+            patientFirstName = activePatient.fullName.substringBefore(' '),
+            language = uiState.preferredLanguage
+        )
         voicePlayer.speak(message, uiState.preferredLanguage)
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
         MediCareTopBar(
-            title = if (isCaregiver) "Caregiver View" else "MediMitra",
+            title = strings.appName,
             subtitle = activePatient.fullName,
-            showBrandLogo = !isCaregiver,
+            showBrandLogo = true,
             onSpeakPage = speakHome
         )
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Prominent Voice Guidance Bar for Patient
+            // Prominent Patient Photo, Name, Greeting, Switch Patient & Daily Progress
+            item {
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.5.dp, MediCareBluePrimary.copy(alpha = 0.25f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            PatientProfileAvatar(
+                                photoUri = activePatient.photoUri,
+                                patientName = activePatient.fullName,
+                                modifier = Modifier.size(70.dp)
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = strings.currentGreeting(activePatient.fullName),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MediCareBluePrimary
+                                )
+                                Text(
+                                    text = activePatient.fullName,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = onSwitchPatientClick,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.SwapHoriz,
+                                    contentDescription = strings.switchPatientBtn,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(strings.switchPatientBtn, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                color = if (progress.total > 0 && progress.completed == progress.total) {
+                                    MediCareGreenContainer
+                                } else {
+                                    MediCareBlueLight
+                                },
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text(
+                                    text = String.format(
+                                        strings.todayProgressTemplate,
+                                        progress.completed,
+                                        progress.total
+                                    ),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (progress.total > 0 && progress.completed == progress.total) {
+                                        MediCareGreenSuccess
+                                    } else {
+                                        MediCareBluePrimary
+                                    },
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+
+                        LinearProgressIndicator(
+                            progress = { progressRatio.coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                            color = if (progress.total > 0 && progress.completed == progress.total) {
+                                MediCareGreenSuccess
+                            } else {
+                                MediCareBluePrimary
+                            },
+                            trackColor = MediCareBlueLight
+                        )
+                    }
+                }
+            }
+
+            // Dynamic CURRENT MEDICINE Card (Updates continuously from device local time & schedule)
+            item {
+                CurrentMedicineHomeCard(
+                    resolution = uiState.currentMedicineResolution,
+                    hideMedicineNames = uiState.hideMedicineNames,
+                    strings = strings,
+                    onSpeakMedicine = { sched ->
+                        val msg = VoiceReminderScripts.buildSpokenMessage(sched, uiState.preferredLanguage)
+                        voicePlayer.speak(msg, uiState.preferredLanguage)
+                    },
+                    onOpenReminder = onOpenReminder,
+                    onTaken = { scheduleId, slotTime ->
+                        val confirmScript = VoiceReminderScripts.buildGuidanceMessage(
+                            topic = VoiceGuidanceTopic.TAKEN,
+                            patientFirstName = activePatient.fullName.substringBefore(' '),
+                            language = uiState.preferredLanguage
+                        )
+                        voicePlayer.speak(confirmScript, uiState.preferredLanguage)
+                        onTaken(scheduleId, slotTime)
+                    },
+                    onSnooze = onSnooze,
+                    onNeedHelp = { inst -> helpTargetInstance = inst },
+                    onAddFirstMedicine = onAddMedicineClick
+                )
+            }
+
+            // Prominent Voice Guidance Bar
             item {
                 VoiceSpeakButton(
-                    label = if (isCaregiver) "Hear Summary" else "Hear Instructions",
+                    label = strings.hearInstructions,
                     large = true,
                     onClick = speakHome,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
-            // Caregiver-Only Management Controls (kept separate from simple patient UI)
-            if (isCaregiver) {
-                item {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MediCareBlueLight),
-                        border = BorderStroke(1.5.dp, MediCareBluePrimary)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = "Family Caregiver Controls",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MediCareBluePrimary
-                            )
-                            Text(
-                                text = "Caring for ${activePatient.fullName} · Verified prescriptions only",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MediCareTextSecondary
-                            )
-                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(uiState.familyPatients, key = { it.id }) { member ->
-                                    FilterChip(
-                                        selected = member.id == uiState.activePatientId,
-                                        onClick = { onSelectPatient(member.id) },
-                                        label = { Text("${member.fullName.substringBefore(' ')} (${member.age})") }
-                                    )
-                                }
-                                item {
-                                    OutlinedButton(
-                                        onClick = onOpenAddFamilyPatient,
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Text("+ Patient")
-                                    }
-                                }
-                            }
-                            Button(
-                                onClick = onOpenAddMedicine,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(Icons.Rounded.Add, contentDescription = null)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Add Verified Medicine + Photo")
-                            }
-                        }
-                    }
-                }
-            } else if (uiState.familyPatients.size > 1) {
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(uiState.familyPatients, key = { it.id }) { member ->
-                            FilterChip(
-                                selected = member.id == uiState.activePatientId,
-                                onClick = { onSelectPatient(member.id) },
-                                label = {
-                                    Text(
-                                        member.fullName.substringBefore(' '),
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Picture-First Next Medicine Card
-            if (nextDue != null) {
-                item {
-                    val palette = boxPaletteFor(nextDue.compartment)
-                    Card(
-                        shape = RoundedCornerShape(22.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(2.5.dp, palette.border)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    color = palette.background,
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        text = "${nextDue.compartment.timeOfDay} · ${nextDue.timeLabel}",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = palette.text,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                    )
-                                }
-                                VoiceSpeakButton(
-                                    label = "Hear",
-                                    onClick = {
-                                        val msg = VoiceReminderScripts.buildSpokenMessage(
-                                            nextDue,
-                                            uiState.preferredLanguage
-                                        )
-                                        voicePlayer.speak(msg, uiState.preferredLanguage)
-                                    }
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                MedicinePhotoCard(
-                                    medicineName = nextDue.medicineName,
-                                    dosage = nextDue.dosage,
-                                    compartment = nextDue.compartment,
-                                    imageUri = nextDue.medicineImageUri,
-                                    visualStyle = nextDue.visualStyle,
-                                    modifier = Modifier
-                                        .weight(1.45f)
-                                        .height(118.dp)
-                                )
-                                TimeOfDayIllustration(
-                                    compartment = nextDue.compartment,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(118.dp)
-                                )
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = nextDue.medicineName,
-                                        style = MaterialTheme.typography.headlineSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = "${nextDue.dosage} · ${nextDue.compartment.colorLabel} Box ${nextDue.compartment.code}",
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MediCareTextSecondary
-                                    )
-                                }
-                                FoodTimingIllustration(
-                                    foodInstruction = nextDue.foodInstruction,
-                                    modifier = Modifier.size(54.dp)
-                                )
-                            }
-
-                            FoodInstructionTag(foodInstruction = nextDue.foodInstruction)
-
-                            Button(
-                                onClick = { onOpenReminder(nextDue.id) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(58.dp),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = MediCareGreenSuccess)
-                            ) {
-                                Icon(Icons.Rounded.CheckCircle, contentDescription = null)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = "OPEN MEDICINE",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                item {
-                    Card(
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MediCareGreenContainer)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = null,
-                                tint = MediCareGreenSuccess,
-                                modifier = Modifier.size(40.dp)
-                            )
-                            Text(
-                                text = "All done for today",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MediCareGreenSuccess
-                            )
-                            if (isCaregiver) {
-                                Button(onClick = onOpenAddMedicine) {
-                                    Text("+ Add Medicine")
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Picture-Based 4 Time-of-Day Medicine Box Cards
+            // 4 Colour Medicine Box Cards
             item {
                 Text(
-                    text = "Tap Time of Day",
+                    text = strings.patientHomeBoxPrompt,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
+                Text(
+                    text = strings.tapTimeOfDay,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MediCareTextSecondary
+                )
                 Spacer(modifier = Modifier.height(10.dp))
                 PhysicalBoxGrid(
-                    schedules = active,
+                    schedules = uiState.activeSchedules,
                     selectedCompartment = null,
-                    onSelectCompartment = onOpenBoxSection
+                    onSelectCompartment = onOpenBoxSection,
+                    strings = strings,
+                    boxProgressMap = uiState.boxProgressMap
                 )
             }
+        }
+    }
 
-            // Simple Visual Navigation Tiles (Medicines & History)
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Card(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable(onClick = onOpenSchedule),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.5.dp, MediCareOutline)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+    val targetHelp = helpTargetInstance
+    if (targetHelp != null) {
+        val contactName = activePatient.emergencyContactName.ifBlank { strings.helpNoEmergencyContact }
+        val contactPhone = activePatient.emergencyContactPhone.trim()
+        AlertDialog(
+            onDismissRequest = { helpTargetInstance = null },
+            title = { Text(strings.helpDialogTitle) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = if (contactPhone.isNotBlank()) {
+                            String.format(strings.helpDialogSubtitleTemplate, contactName, contactPhone)
+                        } else {
+                            strings.helpNoEmergencyContact
+                        },
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    if (contactPhone.isNotBlank()) {
+                        Button(
+                            onClick = {
+                                val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$contactPhone"))
+                                context.startActivity(dialIntent)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = MediCareGreenSuccess)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.CalendarToday,
-                                contentDescription = null,
-                                tint = MediCareBluePrimary,
-                                modifier = Modifier.size(32.dp)
-                            )
-                            Text(
-                                text = "Medicines",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "$taken / ${active.size} done",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MediCareGreenSuccess,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            Icon(Icons.Rounded.Call, contentDescription = null)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(strings.callEmergencyContactBtn, fontWeight = FontWeight.Bold)
                         }
                     }
-
-                    Card(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable(onClick = onOpenHistory),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        border = BorderStroke(1.5.dp, MediCareOutline)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                    listOf(
+                        strings.helpReasonBox,
+                        strings.helpReasonFood,
+                        strings.helpReasonDizzy
+                    ).forEach { reason ->
+                        Button(
+                            onClick = {
+                                val helpScript = VoiceReminderScripts.buildGuidanceMessage(
+                                    topic = VoiceGuidanceTopic.HELP,
+                                    patientFirstName = activePatient.fullName.substringBefore(' '),
+                                    language = uiState.preferredLanguage
+                                )
+                                voicePlayer.speak(helpScript, uiState.preferredLanguage)
+                                onNeedHelp(targetHelp.scheduleId, reason, targetHelp.timeLabel)
+                                helpTargetInstance = null
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MediCareBlueLight,
+                                contentColor = MediCareBluePrimary
+                            )
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.History,
-                                contentDescription = null,
-                                tint = MediCareBluePrimary,
-                                modifier = Modifier.size(32.dp)
-                            )
-                            Text(
-                                text = "History",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Past doses",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MediCareTextSecondary
-                            )
+                            Text(reason)
                         }
                     }
                 }
+            },
+            confirmButton = {},
+            dismissButton = {
+                OutlinedButton(onClick = { helpTargetInstance = null }) {
+                    Text(strings.btnCancel)
+                }
             }
-        }
+        )
     }
 }

@@ -12,13 +12,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,13 +57,19 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.medicare.app.R
+import com.medicare.app.i18n.AppStrings
+import com.medicare.app.i18n.stringsFor
 import com.medicare.app.model.BoxCompartment
+import com.medicare.app.model.BoxProgressCount
 import com.medicare.app.model.FoodInstruction
 import com.medicare.app.model.MedicationSchedule
 import com.medicare.app.model.MedicineVisualStyle
+import com.medicare.app.model.VoiceLanguage
 import com.medicare.app.ui.theme.BoxAYellowBg
 import com.medicare.app.ui.theme.BoxAYellowBorder
 import com.medicare.app.ui.theme.BoxAYellowText
@@ -337,6 +346,93 @@ fun TimeOfDayIllustration(
 }
 
 @Composable
+fun PatientProfileAvatar(
+    photoUri: String?,
+    patientName: String,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val loadedBitmap by produceState<Bitmap?>(initialValue = null, photoUri) {
+        value = if (photoUri.isNullOrBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                try {
+                    context.contentResolver.openInputStream(Uri.parse(photoUri))?.use { stream ->
+                        BitmapFactory.decodeStream(stream)
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(MediCareBlueLight)
+            .border(2.5.dp, MediCareBluePrimary, CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        if (loadedBitmap != null) {
+            Image(
+                bitmap = loadedBitmap!!.asImageBitmap(),
+                contentDescription = patientName,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            // Friendly elderly-person portrait placeholder
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                drawRect(color = Color(0xFFDBEAFE))
+                // Silver hair top
+                drawCircle(
+                    color = Color(0xFFE2E8F0),
+                    radius = w * 0.24f,
+                    center = Offset(w * 0.50f, h * 0.34f)
+                )
+                // Warm face
+                drawCircle(
+                    color = Color(0xFFFED7AA),
+                    radius = w * 0.20f,
+                    center = Offset(w * 0.50f, h * 0.38f)
+                )
+                // Eyes
+                drawCircle(
+                    color = Color(0xFF1E293B),
+                    radius = w * 0.025f,
+                    center = Offset(w * 0.43f, h * 0.36f)
+                )
+                drawCircle(
+                    color = Color(0xFF1E293B),
+                    radius = w * 0.025f,
+                    center = Offset(w * 0.57f, h * 0.36f)
+                )
+                // Gentle smile arc
+                drawArc(
+                    color = Color(0xFF9A3412),
+                    startAngle = 20f,
+                    sweepAngle = 140f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.41f, h * 0.39f),
+                    size = Size(w * 0.18f, h * 0.10f),
+                    style = Stroke(width = w * 0.03f, cap = StrokeCap.Round)
+                )
+                // Cardigan shoulders
+                drawCircle(
+                    color = Color(0xFF1D4ED8),
+                    radius = w * 0.36f,
+                    center = Offset(w * 0.50f, h * 0.94f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun MedicinePhotoCard(
     medicineName: String,
     dosage: String,
@@ -344,7 +440,8 @@ fun MedicinePhotoCard(
     imageUri: String?,
     visualStyle: MedicineVisualStyle,
     modifier: Modifier = Modifier,
-    showSectionCornerBadge: Boolean = true
+    showSectionCornerBadge: Boolean = true,
+    boxWord: String = "Box"
 ) {
     val context = LocalContext.current
     val loadedBitmap by produceState<Bitmap?>(initialValue = null, imageUri) {
@@ -374,7 +471,7 @@ fun MedicinePhotoCard(
         if (loadedBitmap != null) {
             Image(
                 bitmap = loadedBitmap!!.asImageBitmap(),
-                contentDescription = "$medicineName photograph",
+                contentDescription = "$medicineName",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
@@ -395,7 +492,7 @@ fun MedicinePhotoCard(
                     .padding(6.dp)
             ) {
                 Text(
-                    text = "Box ${compartment.code}",
+                    text = "$boxWord ${compartment.code}",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = boxPalette.text,
@@ -534,7 +631,11 @@ fun CompartmentBadge(
 }
 
 @Composable
-fun FoodInstructionTag(foodInstruction: FoodInstruction) {
+fun FoodInstructionTag(
+    foodInstruction: FoodInstruction,
+    strings: AppStrings = stringsFor(VoiceLanguage.ENGLISH),
+    customText: String? = null
+) {
     val (bg, fg) = when (foodInstruction) {
         FoodInstruction.BEFORE_FOOD, FoodInstruction.EMPTY_STOMACH ->
             MediCareAmberContainer to MediCareAmber
@@ -542,6 +643,13 @@ fun FoodInstructionTag(foodInstruction: FoodInstruction) {
             MediCareGreenContainer to MediCareGreenSuccess
         FoodInstruction.NO_RESTRICTION ->
             MediCareBlueLight to MediCareBluePrimary
+        FoodInstruction.CUSTOM ->
+            Color(0xFFE0E7FF) to Color(0xFF4338CA)
+    }
+    val labelText = if (foodInstruction == FoodInstruction.CUSTOM && customText?.isNotBlank() == true) {
+        customText
+    } else {
+        strings.foodLabel(foodInstruction)
     }
     Surface(
         color = bg,
@@ -559,10 +667,11 @@ fun FoodInstructionTag(foodInstruction: FoodInstruction) {
                 modifier = Modifier.size(16.dp)
             )
             Text(
-                text = foodInstruction.label,
+                text = labelText,
                 style = MaterialTheme.typography.labelLarge,
                 color = fg,
-                maxLines = 1
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -577,11 +686,13 @@ fun FoodTimingIllustration(
         FoodInstruction.BEFORE_FOOD, FoodInstruction.EMPTY_STOMACH -> Color(0xFFD97706)
         FoodInstruction.AFTER_FOOD, FoodInstruction.WITH_FOOD -> Color(0xFF15803D)
         FoodInstruction.NO_RESTRICTION -> Color(0xFF1D4ED8)
+        FoodInstruction.CUSTOM -> Color(0xFF4338CA)
     }
     val bg = when (foodInstruction) {
         FoodInstruction.BEFORE_FOOD, FoodInstruction.EMPTY_STOMACH -> Color(0xFFFEF3C7)
         FoodInstruction.AFTER_FOOD, FoodInstruction.WITH_FOOD -> Color(0xFFDCFCE7)
         FoodInstruction.NO_RESTRICTION -> Color(0xFFDBEAFE)
+        FoodInstruction.CUSTOM -> Color(0xFFE0E7FF)
     }
 
     Canvas(modifier = modifier.clip(RoundedCornerShape(12.dp))) {
@@ -605,10 +716,11 @@ fun FoodTimingIllustration(
             FoodInstruction.AFTER_FOOD -> w * 0.85f
             FoodInstruction.WITH_FOOD -> plateCenter.x
             FoodInstruction.NO_RESTRICTION -> w * 0.20f
+            FoodInstruction.CUSTOM -> plateCenter.x
         }
         drawCircle(color = Color.White, radius = w * 0.09f, center = Offset(pillX, h * 0.54f))
         drawCircle(
-            color = Color(0xFF1D4ED8),
+            color = accent,
             radius = w * 0.09f,
             center = Offset(pillX, h * 0.54f),
             style = Stroke(width = 3f)
@@ -680,7 +792,9 @@ fun VoiceSpeakButton(
 fun PhysicalBoxGrid(
     schedules: List<MedicationSchedule>,
     selectedCompartment: BoxCompartment?,
-    onSelectCompartment: (BoxCompartment) -> Unit
+    onSelectCompartment: (BoxCompartment) -> Unit,
+    strings: AppStrings = stringsFor(VoiceLanguage.ENGLISH),
+    boxProgressMap: Map<BoxCompartment, BoxProgressCount>? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val rows = listOf(
@@ -692,17 +806,29 @@ fun PhysicalBoxGrid(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                val leftProg = boxProgressMap?.get(left)
+                val rightProg = boxProgressMap?.get(right)
                 CompartmentTile(
                     compartment = left,
-                    count = schedules.count { it.compartment == left && it.isActive },
+                    badgeLabel = if (leftProg != null) {
+                        "${leftProg.completed}/${leftProg.total}"
+                    } else {
+                        "${schedules.count { it.compartment == left && it.isActive }}"
+                    },
                     isSelected = selectedCompartment == left,
+                    strings = strings,
                     onClick = { onSelectCompartment(left) },
                     modifier = Modifier.weight(1f)
                 )
                 CompartmentTile(
                     compartment = right,
-                    count = schedules.count { it.compartment == right && it.isActive },
+                    badgeLabel = if (rightProg != null) {
+                        "${rightProg.completed}/${rightProg.total}"
+                    } else {
+                        "${schedules.count { it.compartment == right && it.isActive }}"
+                    },
                     isSelected = selectedCompartment == right,
+                    strings = strings,
                     onClick = { onSelectCompartment(right) },
                     modifier = Modifier.weight(1f)
                 )
@@ -714,8 +840,9 @@ fun PhysicalBoxGrid(
 @Composable
 private fun CompartmentTile(
     compartment: BoxCompartment,
-    count: Int,
+    badgeLabel: String,
     isSelected: Boolean,
+    strings: AppStrings,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -738,7 +865,7 @@ private fun CompartmentTile(
                     compartment = compartment,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(74.dp)
+                        .height(82.dp)
                 )
                 Surface(
                     color = Color.White,
@@ -748,7 +875,7 @@ private fun CompartmentTile(
                         .padding(6.dp)
                 ) {
                     Text(
-                        text = "$count",
+                        text = badgeLabel,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = palette.text,
@@ -758,10 +885,12 @@ private fun CompartmentTile(
             }
 
             Text(
-                text = compartment.timeOfDay,
+                text = strings.timeOfDayName(compartment),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = palette.text
+                color = palette.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
 
             Row(
@@ -770,7 +899,7 @@ private fun CompartmentTile(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = compartment.colorLabel,
+                    text = strings.colorName(compartment),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = palette.text
@@ -780,7 +909,7 @@ private fun CompartmentTile(
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(
-                        text = "Box ${compartment.code}",
+                        text = "${strings.boxWord} ${compartment.code}",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = palette.text,
@@ -831,3 +960,610 @@ fun MetricSummaryCard(
         }
     }
 }
+
+@Composable
+fun DiceAcknowledgementCard(
+    diceLogoContentDesc: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.25.dp, Color(0xFFBFDBFE))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.dice_official_logo),
+                    contentDescription = diceLogoContentDesc,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(72.dp)
+                )
+                // Scale proportionally to compensate for outer white padding in the Kuppam PNG
+                Box(
+                    modifier = Modifier.size(72.dp),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.kuppam_college_logo),
+                        contentDescription = "Kuppam Engineering College Logo",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .offset(y = 1.dp)
+                            .requiredSize(
+                                width = 72.dp * (1.07f * 97f / 80f),
+                                height = 72.dp * 1.07f
+                            )
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "Developed under DICE Program",
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF0F172A),
+                    textAlign = TextAlign.Center
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "By",
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Color(0xFF1E293B),
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "ZPHS Vijalapuram – PMSHRI School",
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Color(0xFF1E293B),
+                        textAlign = TextAlign.Center
+                    )
+                }
+                Text(
+                    text = "Under the Mentorship of",
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Color(0xFF334155),
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "Kuppam Engineering College",
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF0F172A),
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CurrentMedicineHomeCard(
+    resolution: com.medicare.app.model.CurrentMedicineResolution,
+    hideMedicineNames: Boolean,
+    strings: AppStrings,
+    onSpeakMedicine: (MedicationSchedule) -> Unit,
+    onOpenReminder: (scheduleId: String, slotTime: String) -> Unit,
+    onTaken: (scheduleId: String, slotTime: String) -> Unit,
+    onSnooze: (scheduleId: String, slotTime: String) -> Unit,
+    onNeedHelp: (com.medicare.app.model.DailyDoseInstance) -> Unit,
+    onAddFirstMedicine: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val activeDoses = resolution.activeDoses
+    var selectedSlotIndex by androidx.compose.runtime.remember(
+        resolution.status,
+        resolution.scheduledTimeLabel,
+        activeDoses.size
+    ) {
+        androidx.compose.runtime.mutableStateOf(0)
+    }
+
+    val safeIndex = selectedSlotIndex.coerceIn(0, (activeDoses.size - 1).coerceAtLeast(0))
+    val currentDose = activeDoses.getOrNull(safeIndex)
+
+    val (statusBg, statusFg, borderCol) = when (resolution.status) {
+        com.medicare.app.model.CurrentMedicineStatus.DUE_NOW -> Triple(
+            MediCareBlueLight,
+            MediCareBluePrimary,
+            MediCareBluePrimary
+        )
+        com.medicare.app.model.CurrentMedicineStatus.OVERDUE -> Triple(
+            com.medicare.app.ui.theme.MediCareCrimsonContainer,
+            com.medicare.app.ui.theme.MediCareCrimson,
+            com.medicare.app.ui.theme.MediCareCrimson
+        )
+        com.medicare.app.model.CurrentMedicineStatus.UPCOMING -> Triple(
+            MediCareAmberContainer,
+            MediCareAmber,
+            MediCareAmber
+        )
+        com.medicare.app.model.CurrentMedicineStatus.ALL_COMPLETED -> Triple(
+            MediCareGreenContainer,
+            MediCareGreenSuccess,
+            MediCareGreenSuccess
+        )
+        com.medicare.app.model.CurrentMedicineStatus.NO_SCHEDULE -> Triple(
+            Color(0xFFF1F5F9),
+            MediCareTextSecondary,
+            MediCareOutline
+        )
+    }
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(2.dp, borderCol)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = strings.currentMedicineHeader,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                StatusTag(
+                    text = strings.currentMedicineStatusLabel(resolution.status),
+                    containerColor = statusBg,
+                    contentColor = statusFg
+                )
+            }
+
+            when (resolution.status) {
+                com.medicare.app.model.CurrentMedicineStatus.NO_SCHEDULE -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = strings.noScheduleTodayTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = strings.noScheduleTodaySubtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MediCareTextSecondary
+                        )
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = onAddFirstMedicine,
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(strings.addMedicineBtn, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
+                com.medicare.app.model.CurrentMedicineStatus.ALL_COMPLETED -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = strings.allScheduledCompletedTitle,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MediCareGreenSuccess
+                        )
+                        Text(
+                            text = strings.allScheduledCompletedSubtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MediCareTextSecondary
+                        )
+                    }
+                }
+
+                else -> if (currentDose != null) {
+                    if (activeDoses.size > 1) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = String.format(
+                                    strings.simultaneousDosesTemplate,
+                                    activeDoses.size,
+                                    currentDose.timeLabel
+                                ),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MediCareBluePrimary
+                            )
+                            androidx.compose.foundation.lazy.LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(activeDoses.size) { index ->
+                                    val item = activeDoses[index]
+                                    val label = if (hideMedicineNames) {
+                                        "${item.dosage} · ${strings.boxWord} ${item.compartment.code}"
+                                    } else {
+                                        item.medicineName
+                                    }
+                                    androidx.compose.material3.FilterChip(
+                                        selected = safeIndex == index,
+                                        onClick = { selectedSlotIndex = index },
+                                        label = { Text(label, maxLines = 1) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    val boxPalette = boxPaletteFor(currentDose.compartment)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        MedicinePhotoCard(
+                            medicineName = currentDose.medicineName,
+                            dosage = currentDose.dosage,
+                            compartment = currentDose.compartment,
+                            imageUri = currentDose.medicineImageUri,
+                            visualStyle = currentDose.visualStyle,
+                            boxWord = strings.boxWord,
+                            modifier = Modifier.size(104.dp)
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (!hideMedicineNames) {
+                                val title = listOf(currentDose.medicineName, currentDose.strength)
+                                    .filter { it.isNotBlank() }
+                                    .joinToString(" ")
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Text(
+                                text = "${currentDose.dosage} · ${strings.medicineFormLabel(currentDose.form)}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "${currentDose.timeLabel} · ${strings.colorName(currentDose.compartment)} · ${strings.sectionLabel} ${currentDose.compartment.code}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = boxPalette.text
+                            )
+                            FoodInstructionTag(
+                                foodInstruction = currentDose.foodInstruction,
+                                strings = strings,
+                                customText = currentDose.customFoodInstruction
+                            )
+                        }
+                    }
+
+                    if (resolution.status == com.medicare.app.model.CurrentMedicineStatus.OVERDUE &&
+                        resolution.nextUpcomingTimeLabel.isNotBlank()
+                    ) {
+                        Text(
+                            text = String.format(strings.nextDoseAtTemplate, resolution.nextUpcomingTimeLabel),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MediCareTextSecondary
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        androidx.compose.material3.Button(
+                            onClick = { onTaken(currentDose.scheduleId, currentDose.timeLabel) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                containerColor = MediCareGreenSuccess
+                            )
+                        ) {
+                            Text(strings.btnTaken, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { onOpenReminder(currentDose.scheduleId, currentDose.timeLabel) },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(strings.openMedicineBtn, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { onSnooze(currentDose.scheduleId, currentDose.timeLabel) },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(strings.btnRemindMeLater, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { onNeedHelp(currentDose) },
+                            modifier = Modifier.weight(1f).height(44.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                                contentColor = com.medicare.app.ui.theme.MediCareCrimson
+                            ),
+                            border = BorderStroke(1.25.dp, com.medicare.app.ui.theme.MediCareCrimson)
+                        ) {
+                            Text(strings.btnNeedHelp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        IconButton(
+                            onClick = { onSpeakMedicine(currentDose.schedule) },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MediCareBlueLight)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = strings.hearShort,
+                                tint = MediCareBluePrimary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ManagementPinDialog(
+    strings: AppStrings,
+    securityQuestionIndex: Int,
+    onVerifyPin: (String) -> Boolean,
+    onResetViaSecurityAnswer: (answer: String, newPin: String) -> Boolean,
+    onResetViaRecoveryCode: (code: String, newPin: String) -> Boolean,
+    onDismiss: () -> Unit,
+    onUnlocked: () -> Unit
+) {
+    var mode by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("UNLOCK") }
+    var recoveryTab by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("QUESTION") }
+    var pinInput by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var answerOrCode by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var newPinInput by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var confirmPinInput by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var errorText by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+
+    val questionText = strings.securityQuestions.getOrElse(securityQuestionIndex) {
+        strings.securityQuestions.first()
+    }
+
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = if (mode == "UNLOCK") strings.unlockManagementTitle else strings.resetPinTitle,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (mode == "UNLOCK") {
+                    Text(
+                        text = strings.unlockManagementSubtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MediCareTextSecondary
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = pinInput,
+                        onValueChange = { pinInput = it.filter { ch -> ch.isDigit() }.take(8); errorText = null },
+                        label = { Text(strings.pinLabel) },
+                        singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (errorText != null) {
+                        Text(
+                            text = errorText!!,
+                            color = com.medicare.app.ui.theme.MediCareCrimson,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    androidx.compose.material3.TextButton(
+                        onClick = { mode = "RESET"; errorText = null }
+                    ) {
+                        Text(strings.forgotPinBtn)
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        androidx.compose.material3.FilterChip(
+                            selected = recoveryTab == "QUESTION",
+                            onClick = { recoveryTab = "QUESTION"; answerOrCode = ""; errorText = null },
+                            label = { Text(strings.resetViaQuestionTab, maxLines = 1) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        androidx.compose.material3.FilterChip(
+                            selected = recoveryTab == "CODE",
+                            onClick = { recoveryTab = "CODE"; answerOrCode = ""; errorText = null },
+                            label = { Text(strings.resetViaRecoveryCodeTab, maxLines = 1) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    if (recoveryTab == "QUESTION") {
+                        Text(
+                            text = questionText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    androidx.compose.material3.OutlinedTextField(
+                        value = answerOrCode,
+                        onValueChange = { answerOrCode = it; errorText = null },
+                        label = {
+                            Text(
+                                if (recoveryTab == "QUESTION") strings.securityAnswerLabel
+                                else strings.recoveryCodeLabel
+                            )
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = newPinInput,
+                        onValueChange = { newPinInput = it.filter { ch -> ch.isDigit() }.take(8); errorText = null },
+                        label = { Text(strings.newPinLabel) },
+                        singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = confirmPinInput,
+                        onValueChange = { confirmPinInput = it.filter { ch -> ch.isDigit() }.take(8); errorText = null },
+                        label = { Text(strings.confirmPinLabel) },
+                        singleLine = true,
+                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (errorText != null) {
+                        Text(
+                            text = errorText!!,
+                            color = com.medicare.app.ui.theme.MediCareCrimson,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    androidx.compose.material3.TextButton(
+                        onClick = { mode = "UNLOCK"; errorText = null }
+                    ) {
+                        Text(strings.onboardingBtnBack)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.Button(
+                onClick = {
+                    if (mode == "UNLOCK") {
+                        if (onVerifyPin(pinInput)) {
+                            onUnlocked()
+                        } else {
+                            errorText = strings.pinInvalidError
+                        }
+                    } else {
+                        if (newPinInput.length < 4) {
+                            errorText = strings.pinTooShortError
+                        } else if (newPinInput != confirmPinInput) {
+                            errorText = strings.pinMismatchError
+                        } else {
+                            val ok = if (recoveryTab == "QUESTION") {
+                                onResetViaSecurityAnswer(answerOrCode, newPinInput)
+                            } else {
+                                onResetViaRecoveryCode(answerOrCode, newPinInput)
+                            }
+                            if (ok) {
+                                onUnlocked()
+                            } else {
+                                errorText = strings.pinResetFailedError
+                            }
+                        }
+                    }
+                }
+            ) {
+                Text(if (mode == "UNLOCK") strings.unlockBtn else strings.btnResetPin)
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) {
+                Text(strings.btnCancel)
+            }
+        }
+    )
+}
+
+@Composable
+fun RecoveryCodeDialog(
+    strings: AppStrings,
+    recoveryCode: String,
+    onDismiss: () -> Unit
+) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(strings.recoveryCodeTitle, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = strings.recoveryCodeNotice,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MediCareTextSecondary
+                )
+                Surface(
+                    color = MediCareBlueLight,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.5.dp, MediCareBluePrimary),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = recoveryCode,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MediCareBluePrimary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 12.dp)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.Button(onClick = onDismiss) {
+                Text(strings.btnContinue)
+            }
+        }
+    )
+}
+
+

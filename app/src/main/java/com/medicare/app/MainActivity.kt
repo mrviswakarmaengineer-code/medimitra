@@ -14,12 +14,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import com.medicare.app.navigation.MediCareAppRoot
+import com.medicare.app.navigation.NotificationLaunchTarget
 import com.medicare.app.notifications.MediCareAlarmScheduler
 import com.medicare.app.ui.theme.MediCareTheme
 
 class MainActivity : ComponentActivity() {
 
-    private var notificationLaunchTarget by mutableStateOf<Pair<String, String?>?>(null)
+    private var notificationLaunchTarget by mutableStateOf<NotificationLaunchTarget?>(null)
 
     private val requestNotificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -53,8 +54,13 @@ class MainActivity : ComponentActivity() {
     private fun handleIntentExtras(intent: Intent?) {
         val schedId = intent?.getStringExtra(MediCareAlarmScheduler.EXTRA_SCHEDULE_ID)
         val patId = intent?.getStringExtra(MediCareAlarmScheduler.EXTRA_PATIENT_ID)
+        val slotTime = intent?.getStringExtra(MediCareAlarmScheduler.EXTRA_SLOT_TIME)
         if (!schedId.isNullOrBlank()) {
-            notificationLaunchTarget = schedId to patId
+            notificationLaunchTarget = NotificationLaunchTarget(
+                scheduleId = schedId,
+                patientId = patId,
+                slotTime = slotTime
+            )
         }
     }
 

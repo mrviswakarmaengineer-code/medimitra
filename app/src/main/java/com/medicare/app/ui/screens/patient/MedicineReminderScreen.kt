@@ -1,5 +1,7 @@
 package com.medicare.app.ui.screens.patient
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
@@ -42,10 +45,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.medicare.app.i18n.stringsFor
+import com.medicare.app.model.DoseStatus
+import com.medicare.app.model.MediCareUiState
 import com.medicare.app.ui.components.FoodInstructionTag
 import com.medicare.app.ui.components.FoodTimingIllustration
 import com.medicare.app.ui.components.MediCareTopBar
 import com.medicare.app.ui.components.MedicinePhotoCard
+import com.medicare.app.ui.components.PatientProfileAvatar
+import com.medicare.app.ui.components.StatusTag
 import com.medicare.app.ui.components.TimeOfDayIllustration
 import com.medicare.app.ui.components.VoiceSpeakButton
 import com.medicare.app.ui.components.boxPaletteFor
@@ -55,10 +63,10 @@ import com.medicare.app.ui.theme.MediCareBlueLight
 import com.medicare.app.ui.theme.MediCareBluePrimary
 import com.medicare.app.ui.theme.MediCareCrimson
 import com.medicare.app.ui.theme.MediCareCrimsonContainer
+import com.medicare.app.ui.theme.MediCareGreenContainer
 import com.medicare.app.ui.theme.MediCareGreenSuccess
 import com.medicare.app.ui.theme.MediCareOutline
 import com.medicare.app.ui.theme.MediCareTextSecondary
-import com.medicare.app.viewmodel.MediCareUiState
 import com.medicare.app.voice.VoiceGuidanceTopic
 import com.medicare.app.voice.VoiceReminderPlayer
 import com.medicare.app.voice.VoiceReminderScripts
@@ -67,11 +75,17 @@ import com.medicare.app.voice.VoiceReminderScripts
 fun MedicineReminderScreen(
     uiState: MediCareUiState,
     onBack: () -> Unit,
-    onTaken: (String) -> Unit,
-    onSnooze: (String) -> Unit,
-    onNeedHelp: (String, String) -> Unit
+    onTaken: (scheduleId: String, slotTime: String) -> Unit,
+    onSnooze: (scheduleId: String, slotTime: String) -> Unit,
+    onNeedHelp: (scheduleId: String, reason: String, slotTime: String) -> Unit
 ) {
-    val schedule = uiState.activeReminderSchedule
+    val strings = stringsFor(uiState.preferredLanguage)
+    val activePatient = uiState.activePatient
+    val instance = uiState.activeReminderInstance
+    val schedule = instance?.schedule ?: uiState.activeReminderSchedule
+    val slotTime = instance?.timeLabel ?: uiState.activeReminderSlotTime ?: schedule?.timeLabel ?: ""
+    val isAlreadyTaken = instance?.status == DoseStatus.TAKEN
+
     val context = LocalContext.current
     val voicePlayer = remember { VoiceReminderPlayer(context) }
     DisposableEffect(Unit) {
@@ -80,7 +94,7 @@ fun MedicineReminderScreen(
 
     var showHelpDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(schedule?.id, uiState.voiceRemindersEnabled, uiState.preferredLanguage) {
+    LaunchedEffect(schedule?.id, slotTime, uiState.voiceRemindersEnabled, uiState.preferredLanguage) {
         if (schedule != null && uiState.voiceRemindersEnabled) {
             val script = VoiceReminderScripts.buildSpokenMessage(schedule, uiState.preferredLanguage)
             voicePlayer.speak(script, uiState.preferredLanguage)
@@ -99,14 +113,14 @@ fun MedicineReminderScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         MediCareTopBar(
-            title = "Medicine Time",
-            subtitle = schedule?.timeLabel ?: "No reminder",
+            title = strings.medicineTimeTitle,
+            subtitle = if (slotTime.isNotBlank()) slotTime else strings.noReminderSubtitle,
             showBack = true,
             onBack = onBack,
             onSpeakPage = speakReminder
         )
 
-        if (schedule == null) {
+        if (activePatient == null || schedule == null) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -114,12 +128,17 @@ fun MedicineReminderScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("All medicines completed for today.", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = if (activePatient == null) strings.noPatientsYetTitle else strings.allCompletedToday,
+                    style = MaterialTheme.typography.titleLarge
+                )
             }
             return
         }
 
         val boxPalette = boxPaletteFor(schedule.compartment)
+        val medNameLine = listOf(schedule.medicineName, schedule.strength).filter { it.isNotBlank() }.joinToString(" ")
+        val dosageFormLine = "${schedule.dosage} · ${strings.medicineFormLabel(schedule.form)}"
 
         Column(
             modifier = Modifier
@@ -128,27 +147,59 @@ fun MedicineReminderScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Prominent Replay Voice Button
+            Card(
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, MediCareOutline)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    PatientProfileAvatar(
+                        photoUri = activePatient.photoUri,
+                        patientName = activePatient.fullName,
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = String.format(strings.notifPatientPrefixTemplate, activePatient.fullName),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (instance != null) {
+                            StatusTag(
+                                text = strings.doseStatusLabel(instance.status),
+                                containerColor = if (isAlreadyTaken) MediCareGreenContainer else MediCareBlueLight,
+                                contentColor = if (isAlreadyTaken) MediCareGreenSuccess else MediCareBluePrimary
+                            )
+                        }
+                    }
+                }
+            }
+
             VoiceSpeakButton(
-                label = "Hear Reminder Again",
+                label = strings.hearReminderAgain,
                 large = true,
                 onClick = speakReminder,
                 modifier = Modifier.fillMaxWidth()
             )
 
-            // Large Medicine Photograph as Primary Visual Identifier
             MedicinePhotoCard(
                 medicineName = schedule.medicineName,
                 dosage = schedule.dosage,
                 compartment = schedule.compartment,
                 imageUri = schedule.medicineImageUri,
                 visualStyle = schedule.visualStyle,
+                boxWord = strings.boxWord,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(176.dp)
             )
 
-            // Time-of-Day Picture + Box Colour + Secondary Section Identifier
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = boxPalette.background),
@@ -167,7 +218,7 @@ fun MedicineReminderScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${schedule.compartment.colorLabel} · ${schedule.compartment.timeOfDay}",
+                            text = "${strings.colorName(schedule.compartment)} · ${strings.timeOfDayName(schedule.compartment)}",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = boxPalette.text
@@ -178,7 +229,7 @@ fun MedicineReminderScreen(
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = "Section ${schedule.compartment.code} · ${schedule.timeLabel}",
+                                text = "${strings.sectionLabel} ${schedule.compartment.code} · $slotTime",
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = boxPalette.text,
@@ -189,7 +240,6 @@ fun MedicineReminderScreen(
                 }
             }
 
-            // Medicine Name, Dosage & Food Timing Picture
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -206,17 +256,37 @@ fun MedicineReminderScreen(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        if (!uiState.hideMedicineNames) {
+                            Text(
+                                text = medNameLine,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         Text(
-                            text = schedule.medicineName,
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
+                            text = dosageFormLine,
+                            style = if (uiState.hideMedicineNames) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                            fontWeight = if (uiState.hideMedicineNames) FontWeight.Bold else FontWeight.Normal,
+                            color = if (uiState.hideMedicineNames) MaterialTheme.colorScheme.onSurface else MediCareTextSecondary
                         )
                         Text(
-                            text = schedule.dosage,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MediCareTextSecondary
+                            text = slotTime,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MediCareBluePrimary
                         )
-                        FoodInstructionTag(foodInstruction = schedule.foodInstruction)
+                        FoodInstructionTag(
+                            foodInstruction = schedule.foodInstruction,
+                            strings = strings,
+                            customText = schedule.customFoodInstruction
+                        )
+                        if (schedule.additionalInstructions.isNotBlank()) {
+                            Text(
+                                text = schedule.additionalInstructions,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MediCareTextSecondary
+                            )
+                        }
                     }
                     FoodTimingIllustration(
                         foodInstruction = schedule.foodInstruction,
@@ -225,17 +295,17 @@ fun MedicineReminderScreen(
                 }
             }
 
-            // Three Large Picture + Label Action Buttons
             Button(
                 onClick = {
                     val confirmScript = VoiceReminderScripts.buildGuidanceMessage(
                         topic = VoiceGuidanceTopic.TAKEN,
-                        patientFirstName = uiState.activePatient.fullName.substringBefore(' '),
+                        patientFirstName = activePatient.fullName.substringBefore(' '),
                         language = uiState.preferredLanguage
                     )
                     voicePlayer.speak(confirmScript, uiState.preferredLanguage)
-                    onTaken(schedule.id)
+                    onTaken(schedule.id, slotTime)
                 },
+                enabled = !isAlreadyTaken,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(68.dp),
@@ -249,68 +319,69 @@ fun MedicineReminderScreen(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "TAKEN",
+                    text = if (isAlreadyTaken) strings.statusTaken else strings.btnTaken,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
             }
 
-            Button(
-                onClick = {
-                    val laterScript = VoiceReminderScripts.buildGuidanceMessage(
-                        topic = VoiceGuidanceTopic.REMIND_LATER,
-                        patientFirstName = uiState.activePatient.fullName.substringBefore(' '),
-                        language = uiState.preferredLanguage
+            if (!isAlreadyTaken) {
+                Button(
+                    onClick = {
+                        val laterScript = VoiceReminderScripts.buildGuidanceMessage(
+                            topic = VoiceGuidanceTopic.REMIND_LATER,
+                            patientFirstName = activePatient.fullName.substringBefore(' '),
+                            language = uiState.preferredLanguage
+                        )
+                        voicePlayer.speak(laterScript, uiState.preferredLanguage)
+                        onSnooze(schedule.id, slotTime)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MediCareAmberContainer,
+                        contentColor = MediCareAmber
+                    ),
+                    border = BorderStroke(2.dp, MediCareAmber)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AccessTime,
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp)
                     )
-                    voicePlayer.speak(laterScript, uiState.preferredLanguage)
-                    onSnooze(schedule.id)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MediCareAmberContainer,
-                    contentColor = MediCareAmber
-                ),
-                border = BorderStroke(2.dp, MediCareAmber)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.AccessTime,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "REMIND ME LATER",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = strings.btnRemindMeLater,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = { showHelpDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MediCareCrimson),
+                    border = BorderStroke(2.dp, MediCareCrimson)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = strings.btnNeedHelp,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
-            OutlinedButton(
-                onClick = { showHelpDialog = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MediCareCrimson),
-                border = BorderStroke(2.dp, MediCareCrimson)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.HelpOutline,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = "NEED HELP",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // Safety Requirement Banner
             Surface(
                 color = MediCareCrimsonContainer,
                 shape = RoundedCornerShape(14.dp),
@@ -327,7 +398,7 @@ fun MedicineReminderScreen(
                         tint = MediCareCrimson
                     )
                     Text(
-                        text = "Patient confirmation only · Never double a missed dose.",
+                        text = strings.safetyBannerReminder,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MediCareCrimson
@@ -337,30 +408,54 @@ fun MedicineReminderScreen(
         }
     }
 
-    if (showHelpDialog) {
+    if (showHelpDialog && activePatient != null && schedule != null) {
+        val contactName = activePatient.emergencyContactName.trim()
+        val contactPhone = activePatient.emergencyContactPhone.trim()
         AlertDialog(
             onDismissRequest = { showHelpDialog = false },
-            title = { Text("Notify Family Caregiver") },
+            title = { Text(strings.helpDialogTitle, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Tap a reason to alert ${uiState.currentUser.linkedPersonName}:",
+                        text = if (contactName.isNotBlank() || contactPhone.isNotBlank()) {
+                            String.format(
+                                strings.helpDialogSubtitleTemplate,
+                                contactName.ifBlank { strings.emergencyContactNameLabel },
+                                contactPhone
+                            )
+                        } else {
+                            strings.helpNoEmergencyContact
+                        },
                         style = MaterialTheme.typography.bodyLarge
                     )
+                    if (contactPhone.isNotBlank()) {
+                        Button(
+                            onClick = {
+                                val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$contactPhone"))
+                                context.startActivity(dialIntent)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.buttonColors(containerColor = MediCareGreenSuccess)
+                        ) {
+                            Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(strings.callEmergencyContactBtn, fontWeight = FontWeight.Bold)
+                        }
+                    }
                     listOf(
-                        "Cannot open medicine box",
-                        "Not sure about food timing",
-                        "Feeling dizzy or unwell"
+                        strings.helpReasonBox,
+                        strings.helpReasonFood,
+                        strings.helpReasonDizzy
                     ).forEach { reason ->
                         Button(
                             onClick = {
                                 val helpScript = VoiceReminderScripts.buildGuidanceMessage(
                                     topic = VoiceGuidanceTopic.HELP,
-                                    patientFirstName = uiState.activePatient.fullName.substringBefore(' '),
+                                    patientFirstName = activePatient.fullName.substringBefore(' '),
                                     language = uiState.preferredLanguage
                                 )
                                 voicePlayer.speak(helpScript, uiState.preferredLanguage)
-                                onNeedHelp(schedule.id, reason)
+                                onNeedHelp(schedule.id, reason, slotTime)
                                 showHelpDialog = false
                             },
                             modifier = Modifier.fillMaxWidth(),
@@ -377,7 +472,7 @@ fun MedicineReminderScreen(
             confirmButton = {},
             dismissButton = {
                 OutlinedButton(onClick = { showHelpDialog = false }) {
-                    Text("Cancel")
+                    Text(strings.btnCancel)
                 }
             }
         )
