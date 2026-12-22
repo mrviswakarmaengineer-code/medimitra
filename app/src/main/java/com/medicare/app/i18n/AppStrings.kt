@@ -12,20 +12,17 @@ import com.medicare.app.model.VoiceLanguage
 import com.medicare.app.model.WeekdayCode
 import java.util.Calendar
 
-data class AppStrings(
+// Brand, Navigation & Onboarding (19 fields)
+data class AppCoreStrings(
     val appName: String,
     val tagline: String,
     val btnContinue: String,
     val diceLogoContentDesc: String,
-
-    // Navigation (4 Patient Tabs + Shared labels)
     val navHome: String,
     val navBox: String,
     val navHistory: String,
     val navProfile: String,
     val navLanguage: String,
-
-    // Onboarding
     val onboardingWelcomeTitle: String,
     val onboardingWelcomeSubtitle: String,
     val onboardingStepLanguageTitle: String,
@@ -35,22 +32,22 @@ data class AppStrings(
     val onboardingStepPatientSubtitle: String,
     val onboardingBtnGetStarted: String,
     val onboardingBtnBack: String,
-    val onboardingBtnFinish: String,
+    val onboardingBtnFinish: String
+)
 
-    // Greetings & Patient Switcher
+// Greetings, Patient Switcher, Current Medicine & Boxes (36 fields)
+data class AppHomeStrings(
     val greetingMorning: String,
     val greetingAfternoon: String,
     val greetingEvening: String,
     val greetingNight: String,
-    val todayProgressTemplate: String, // "%d/%d completed"
+    val todayProgressTemplate: String,
     val switchPatientBtn: String,
     val selectPatientTitle: String,
     val managePatientsBtn: String,
     val addPatientBtn: String,
     val noPatientsYetTitle: String,
     val noPatientsYetSubtitle: String,
-
-    // Current Medicine Dynamic Home Card
     val currentMedicineHeader: String,
     val currentStatusDueNow: String,
     val currentStatusOverdue: String,
@@ -59,15 +56,13 @@ data class AppStrings(
     val allScheduledCompletedSubtitle: String,
     val noScheduleTodayTitle: String,
     val noScheduleTodaySubtitle: String,
-    val simultaneousDosesTemplate: String, // "%d medicines at %s"
-    val nextDoseAtTemplate: String, // "Next dose at %s"
+    val simultaneousDosesTemplate: String,
+    val nextDoseAtTemplate: String,
     val patientHomeBoxPrompt: String,
     val tapTimeOfDay: String,
     val hearInstructions: String,
     val hearShort: String,
     val openMedicineBtn: String,
-
-    // Box Compartments & Colors
     val timeMorning: String,
     val timeAfternoon: String,
     val timeEvening: String,
@@ -77,9 +72,11 @@ data class AppStrings(
     val colorBlue: String,
     val colorPurple: String,
     val boxWord: String,
-    val sectionLabel: String,
+    val sectionLabel: String
+)
 
-    // Food Timing
+// Food Timing, Dose Status, Reminder Actions & Help (33 fields)
+data class AppReminderStrings(
     val foodBeforeLabel: String,
     val foodBeforeNote: String,
     val foodAfterLabel: String,
@@ -92,15 +89,11 @@ data class AppStrings(
     val foodAnyNote: String,
     val foodCustomLabel: String,
     val foodCustomNote: String,
-
-    // Dose Status
     val statusDueNow: String,
     val statusTaken: String,
     val statusRemindLater: String,
     val statusMissed: String,
     val statusHelpNeeded: String,
-
-    // Reminder Actions & Help
     val medicineTimeTitle: String,
     val noReminderSubtitle: String,
     val allCompletedToday: String,
@@ -116,9 +109,11 @@ data class AppStrings(
     val helpReasonFood: String,
     val helpReasonDizzy: String,
     val callEmergencyContactBtn: String,
-    val btnCancel: String,
+    val btnCancel: String
+)
 
-    // Medicine Box Screen
+// Medicine Box & History Screens (20 fields)
+data class AppBoxHistoryStrings(
     val myMedicineBoxTitle: String,
     val hearBoxGuide: String,
     val boxTapPrompt: String,
@@ -126,8 +121,6 @@ data class AppStrings(
     val addMedicineBtn: String,
     val manageMedicinesBtn: String,
     val btnClose: String,
-
-    // History Screen
     val medicineHistoryTitle: String,
     val intakeLogSubtitleTemplate: String,
     val hearHistoryGuide: String,
@@ -140,16 +133,18 @@ data class AppStrings(
     val historyConfirmedByTemplate: String,
     val historySnoozedByTemplate: String,
     val historyHelpByTemplate: String,
-    val historyMissedNote: String,
+    val historyMissedNote: String
+)
 
-    // Patient Profile Form (DOB, Blood Group, Emergency Contact)
+// Profile & Patient Form (26 fields)
+data class AppPatientFormStrings(
     val profileSettingsTitle: String,
     val patientFormAddTitle: String,
     val patientFormEditTitle: String,
     val patientFullNameLabel: String,
-    val patientDobLabel: String, // "Date of Birth (YYYY-MM-DD) *"
+    val patientDobLabel: String,
     val patientDobPlaceholder: String,
-    val calculatedAgeTemplate: String, // "Age: %d years"
+    val calculatedAgeTemplate: String,
     val genderLabel: String,
     val genderMale: String,
     val genderFemale: String,
@@ -168,9 +163,11 @@ data class AppStrings(
     val deletePatientBtn: String,
     val deletePatientDialogTitle: String,
     val deletePatientQuestion: String,
-    val deletePatientWarning: String,
+    val deletePatientWarning: String
+)
 
-    // Medicine Management & Add/Edit Form
+// Add/Edit Medicine Form & Scheduling (39 fields)
+data class AppMedicineFormStrings(
     val manageMedicinesTitle: String,
     val addMedicineTitle: String,
     val editMedicineTitle: String,
@@ -209,7 +206,11 @@ data class AppStrings(
     val additionalInstructionsLabel: String,
     val additionalInstructionsPlaceholder: String,
     val prescriptionRefLabel: String,
-    val doctorNameLabel: String,
+    val doctorNameLabel: String
+)
+
+// Medicine Actions, Delete Dialog & Food Timing Picker (15 fields)
+data class AppMedicineActionStrings(
     val saveToBoxBtnTemplate: String,
     val btnUpdateMedicine: String,
     val btnEdit: String,
@@ -224,9 +225,11 @@ data class AppStrings(
     val btnCancelUpper: String,
     val foodTimingTitle: String,
     val foodTimingSubtitle: String,
-    val confirmFoodTimingTemplate: String,
+    val confirmFoodTimingTemplate: String
+)
 
-    // Local Management PIN & Offline Recovery
+// Local Management PIN & Offline Recovery (29 fields)
+data class AppPinStrings(
     val pinProtectionTitle: String,
     val pinUnlockedBadge: String,
     val pinLockedBadge: String,
@@ -255,9 +258,11 @@ data class AppStrings(
     val pinInvalidError: String,
     val pinResetFailedError: String,
     val pinSavedToast: String,
-    val pinResetSuccessToast: String,
+    val pinResetSuccessToast: String
+)
 
-    // Language, Accessibility & About
+// Language, Accessibility, About, Forms & Weekdays (30 fields)
+data class AppSettingsStrings(
     val languageSettingsTitle: String,
     val languageSettingsSubtitle: String,
     val btnTestVoice: String,
@@ -274,8 +279,6 @@ data class AppStrings(
     val btnTestBackgroundReminder: String,
     val aboutMediMitraTitle: String,
     val btnViewSplashScreen: String,
-
-    // Forms & Weekdays
     val formTablet: String,
     val formCapsule: String,
     val formSyrup: String,
@@ -289,9 +292,11 @@ data class AppStrings(
     val weekdayThu: String,
     val weekdayFri: String,
     val weekdaySat: String,
-    val weekdaySun: String,
+    val weekdaySun: String
+)
 
-    // Notifications & Toasts
+// Toasts, Notifications & Validation Errors (29 fields)
+data class AppMessageStrings(
     val msgSwitchedPatientTemplate: String,
     val msgSavedPatientTemplate: String,
     val msgDeletedPatient: String,
@@ -321,7 +326,324 @@ data class AppStrings(
     val errDuplicateTimeInForm: String,
     val errMissingCustomFood: String,
     val errDuplicateSchedule: String
+)
+
+/**
+ * Root container holding localised strings grouped into small section classes
+ * so every constructor and default-method signature stays far below the ART/DEX
+ * 255 argument-register limit (avoiding VerifyError on device startup).
+ *
+ * All original top-level properties remain available as direct forwarding getters
+ * for full compatibility with existing screens and components.
+ */
+data class AppStrings(
+    val core: AppCoreStrings,
+    val home: AppHomeStrings,
+    val reminder: AppReminderStrings,
+    val boxHistory: AppBoxHistoryStrings,
+    val patientForm: AppPatientFormStrings,
+    val medicineForm: AppMedicineFormStrings,
+    val medicineAction: AppMedicineActionStrings,
+    val pin: AppPinStrings,
+    val settings: AppSettingsStrings,
+    val messages: AppMessageStrings
 ) {
+    // Brand, Navigation & Onboarding
+    val appName: String get() = core.appName
+    val tagline: String get() = core.tagline
+    val btnContinue: String get() = core.btnContinue
+    val diceLogoContentDesc: String get() = core.diceLogoContentDesc
+    val navHome: String get() = core.navHome
+    val navBox: String get() = core.navBox
+    val navHistory: String get() = core.navHistory
+    val navProfile: String get() = core.navProfile
+    val navLanguage: String get() = core.navLanguage
+    val onboardingWelcomeTitle: String get() = core.onboardingWelcomeTitle
+    val onboardingWelcomeSubtitle: String get() = core.onboardingWelcomeSubtitle
+    val onboardingStepLanguageTitle: String get() = core.onboardingStepLanguageTitle
+    val onboardingStepPinTitle: String get() = core.onboardingStepPinTitle
+    val onboardingStepPinSubtitle: String get() = core.onboardingStepPinSubtitle
+    val onboardingStepPatientTitle: String get() = core.onboardingStepPatientTitle
+    val onboardingStepPatientSubtitle: String get() = core.onboardingStepPatientSubtitle
+    val onboardingBtnGetStarted: String get() = core.onboardingBtnGetStarted
+    val onboardingBtnBack: String get() = core.onboardingBtnBack
+    val onboardingBtnFinish: String get() = core.onboardingBtnFinish
+
+    // Greetings, Patient Switcher, Current Medicine & Boxes
+    val greetingMorning: String get() = home.greetingMorning
+    val greetingAfternoon: String get() = home.greetingAfternoon
+    val greetingEvening: String get() = home.greetingEvening
+    val greetingNight: String get() = home.greetingNight
+    val todayProgressTemplate: String get() = home.todayProgressTemplate
+    val switchPatientBtn: String get() = home.switchPatientBtn
+    val selectPatientTitle: String get() = home.selectPatientTitle
+    val managePatientsBtn: String get() = home.managePatientsBtn
+    val addPatientBtn: String get() = home.addPatientBtn
+    val noPatientsYetTitle: String get() = home.noPatientsYetTitle
+    val noPatientsYetSubtitle: String get() = home.noPatientsYetSubtitle
+    val currentMedicineHeader: String get() = home.currentMedicineHeader
+    val currentStatusDueNow: String get() = home.currentStatusDueNow
+    val currentStatusOverdue: String get() = home.currentStatusOverdue
+    val currentStatusUpcoming: String get() = home.currentStatusUpcoming
+    val allScheduledCompletedTitle: String get() = home.allScheduledCompletedTitle
+    val allScheduledCompletedSubtitle: String get() = home.allScheduledCompletedSubtitle
+    val noScheduleTodayTitle: String get() = home.noScheduleTodayTitle
+    val noScheduleTodaySubtitle: String get() = home.noScheduleTodaySubtitle
+    val simultaneousDosesTemplate: String get() = home.simultaneousDosesTemplate
+    val nextDoseAtTemplate: String get() = home.nextDoseAtTemplate
+    val patientHomeBoxPrompt: String get() = home.patientHomeBoxPrompt
+    val tapTimeOfDay: String get() = home.tapTimeOfDay
+    val hearInstructions: String get() = home.hearInstructions
+    val hearShort: String get() = home.hearShort
+    val openMedicineBtn: String get() = home.openMedicineBtn
+    val timeMorning: String get() = home.timeMorning
+    val timeAfternoon: String get() = home.timeAfternoon
+    val timeEvening: String get() = home.timeEvening
+    val timeNight: String get() = home.timeNight
+    val colorYellow: String get() = home.colorYellow
+    val colorPink: String get() = home.colorPink
+    val colorBlue: String get() = home.colorBlue
+    val colorPurple: String get() = home.colorPurple
+    val boxWord: String get() = home.boxWord
+    val sectionLabel: String get() = home.sectionLabel
+
+    // Food Timing, Dose Status, Reminder Actions & Help
+    val foodBeforeLabel: String get() = reminder.foodBeforeLabel
+    val foodBeforeNote: String get() = reminder.foodBeforeNote
+    val foodAfterLabel: String get() = reminder.foodAfterLabel
+    val foodAfterNote: String get() = reminder.foodAfterNote
+    val foodWithLabel: String get() = reminder.foodWithLabel
+    val foodWithNote: String get() = reminder.foodWithNote
+    val foodEmptyLabel: String get() = reminder.foodEmptyLabel
+    val foodEmptyNote: String get() = reminder.foodEmptyNote
+    val foodAnyLabel: String get() = reminder.foodAnyLabel
+    val foodAnyNote: String get() = reminder.foodAnyNote
+    val foodCustomLabel: String get() = reminder.foodCustomLabel
+    val foodCustomNote: String get() = reminder.foodCustomNote
+    val statusDueNow: String get() = reminder.statusDueNow
+    val statusTaken: String get() = reminder.statusTaken
+    val statusRemindLater: String get() = reminder.statusRemindLater
+    val statusMissed: String get() = reminder.statusMissed
+    val statusHelpNeeded: String get() = reminder.statusHelpNeeded
+    val medicineTimeTitle: String get() = reminder.medicineTimeTitle
+    val noReminderSubtitle: String get() = reminder.noReminderSubtitle
+    val allCompletedToday: String get() = reminder.allCompletedToday
+    val hearReminderAgain: String get() = reminder.hearReminderAgain
+    val btnTaken: String get() = reminder.btnTaken
+    val btnRemindMeLater: String get() = reminder.btnRemindMeLater
+    val btnNeedHelp: String get() = reminder.btnNeedHelp
+    val safetyBannerReminder: String get() = reminder.safetyBannerReminder
+    val helpDialogTitle: String get() = reminder.helpDialogTitle
+    val helpDialogSubtitleTemplate: String get() = reminder.helpDialogSubtitleTemplate
+    val helpNoEmergencyContact: String get() = reminder.helpNoEmergencyContact
+    val helpReasonBox: String get() = reminder.helpReasonBox
+    val helpReasonFood: String get() = reminder.helpReasonFood
+    val helpReasonDizzy: String get() = reminder.helpReasonDizzy
+    val callEmergencyContactBtn: String get() = reminder.callEmergencyContactBtn
+    val btnCancel: String get() = reminder.btnCancel
+
+    // Medicine Box & History Screens
+    val myMedicineBoxTitle: String get() = boxHistory.myMedicineBoxTitle
+    val hearBoxGuide: String get() = boxHistory.hearBoxGuide
+    val boxTapPrompt: String get() = boxHistory.boxTapPrompt
+    val noMedicinesInSectionTemplate: String get() = boxHistory.noMedicinesInSectionTemplate
+    val addMedicineBtn: String get() = boxHistory.addMedicineBtn
+    val manageMedicinesBtn: String get() = boxHistory.manageMedicinesBtn
+    val btnClose: String get() = boxHistory.btnClose
+    val medicineHistoryTitle: String get() = boxHistory.medicineHistoryTitle
+    val intakeLogSubtitleTemplate: String get() = boxHistory.intakeLogSubtitleTemplate
+    val hearHistoryGuide: String get() = boxHistory.hearHistoryGuide
+    val safetyBannerHistory: String get() = boxHistory.safetyBannerHistory
+    val metricTakenTitle: String get() = boxHistory.metricTakenTitle
+    val metricPatientConfirmation: String get() = boxHistory.metricPatientConfirmation
+    val metricLaterMissedTitle: String get() = boxHistory.metricLaterMissedTitle
+    val metricHelpAlertsLabel: String get() = boxHistory.metricHelpAlertsLabel
+    val noHistoryRecordedTemplate: String get() = boxHistory.noHistoryRecordedTemplate
+    val historyConfirmedByTemplate: String get() = boxHistory.historyConfirmedByTemplate
+    val historySnoozedByTemplate: String get() = boxHistory.historySnoozedByTemplate
+    val historyHelpByTemplate: String get() = boxHistory.historyHelpByTemplate
+    val historyMissedNote: String get() = boxHistory.historyMissedNote
+
+    // Profile & Patient Form
+    val profileSettingsTitle: String get() = patientForm.profileSettingsTitle
+    val patientFormAddTitle: String get() = patientForm.patientFormAddTitle
+    val patientFormEditTitle: String get() = patientForm.patientFormEditTitle
+    val patientFullNameLabel: String get() = patientForm.patientFullNameLabel
+    val patientDobLabel: String get() = patientForm.patientDobLabel
+    val patientDobPlaceholder: String get() = patientForm.patientDobPlaceholder
+    val calculatedAgeTemplate: String get() = patientForm.calculatedAgeTemplate
+    val genderLabel: String get() = patientForm.genderLabel
+    val genderMale: String get() = patientForm.genderMale
+    val genderFemale: String get() = patientForm.genderFemale
+    val genderOther: String get() = patientForm.genderOther
+    val bloodGroupOptionalLabel: String get() = patientForm.bloodGroupOptionalLabel
+    val bloodGroupUnspecified: String get() = patientForm.bloodGroupUnspecified
+    val emergencyContactNameLabel: String get() = patientForm.emergencyContactNameLabel
+    val emergencyContactPhoneLabel: String get() = patientForm.emergencyContactPhoneLabel
+    val preferredLanguageLabel: String get() = patientForm.preferredLanguageLabel
+    val patientPhotoSectionTitle: String get() = patientForm.patientPhotoSectionTitle
+    val patientPhotoHint: String get() = patientForm.patientPhotoHint
+    val btnTakePhoto: String get() = patientForm.btnTakePhoto
+    val btnUploadPhoto: String get() = patientForm.btnUploadPhoto
+    val btnRemovePhoto: String get() = patientForm.btnRemovePhoto
+    val btnSavePatient: String get() = patientForm.btnSavePatient
+    val deletePatientBtn: String get() = patientForm.deletePatientBtn
+    val deletePatientDialogTitle: String get() = patientForm.deletePatientDialogTitle
+    val deletePatientQuestion: String get() = patientForm.deletePatientQuestion
+    val deletePatientWarning: String get() = patientForm.deletePatientWarning
+
+    // Add/Edit Medicine Form & Scheduling
+    val manageMedicinesTitle: String get() = medicineForm.manageMedicinesTitle
+    val addMedicineTitle: String get() = medicineForm.addMedicineTitle
+    val editMedicineTitle: String get() = medicineForm.editMedicineTitle
+    val medicinePhotoLabel: String get() = medicineForm.medicinePhotoLabel
+    val medicinePreviewFallback: String get() = medicineForm.medicinePreviewFallback
+    val defaultStripLookLabel: String get() = medicineForm.defaultStripLookLabel
+    val medicineNameLabel: String get() = medicineForm.medicineNameLabel
+    val medicineNamePlaceholder: String get() = medicineForm.medicineNamePlaceholder
+    val strengthLabel: String get() = medicineForm.strengthLabel
+    val strengthPlaceholder: String get() = medicineForm.strengthPlaceholder
+    val dosageLabel: String get() = medicineForm.dosageLabel
+    val dosagePlaceholder: String get() = medicineForm.dosagePlaceholder
+    val medicineFormLabel: String get() = medicineForm.medicineFormLabel
+    val reminderTimeLabel: String get() = medicineForm.reminderTimeLabel
+    val timeAndBoxSectionLabel: String get() = medicineForm.timeAndBoxSectionLabel
+    val foodTimingInstructionLabel: String get() = medicineForm.foodTimingInstructionLabel
+    val chooseFoodTimingDesc: String get() = medicineForm.chooseFoodTimingDesc
+    val customFoodInstructionLabel: String get() = medicineForm.customFoodInstructionLabel
+    val customFoodInstructionPlaceholder: String get() = medicineForm.customFoodInstructionPlaceholder
+    val startDateLabel: String get() = medicineForm.startDateLabel
+    val endDateLabel: String get() = medicineForm.endDateLabel
+    val ongoingTreatmentLabel: String get() = medicineForm.ongoingTreatmentLabel
+    val scheduleTypeLabel: String get() = medicineForm.scheduleTypeLabel
+    val scheduleTypeEveryDay: String get() = medicineForm.scheduleTypeEveryDay
+    val scheduleTypeWeekdays: String get() = medicineForm.scheduleTypeWeekdays
+    val scheduleTypeCustom: String get() = medicineForm.scheduleTypeCustom
+    val customIntervalDaysLabel: String get() = medicineForm.customIntervalDaysLabel
+    val weekdaysLabel: String get() = medicineForm.weekdaysLabel
+    val scheduledTimesLabel: String get() = medicineForm.scheduledTimesLabel
+    val addTimeSlotBtn: String get() = medicineForm.addTimeSlotBtn
+    val removeTimeSlotBtn: String get() = medicineForm.removeTimeSlotBtn
+    val reminderRepeatLabel: String get() = medicineForm.reminderRepeatLabel
+    val repeatNoneLabel: String get() = medicineForm.repeatNoneLabel
+    val repeatEvery10Label: String get() = medicineForm.repeatEvery10Label
+    val repeatEvery15Label: String get() = medicineForm.repeatEvery15Label
+    val additionalInstructionsLabel: String get() = medicineForm.additionalInstructionsLabel
+    val additionalInstructionsPlaceholder: String get() = medicineForm.additionalInstructionsPlaceholder
+    val prescriptionRefLabel: String get() = medicineForm.prescriptionRefLabel
+    val doctorNameLabel: String get() = medicineForm.doctorNameLabel
+
+    // Medicine Actions, Delete Dialog & Food Timing Picker
+    val saveToBoxBtnTemplate: String get() = medicineAction.saveToBoxBtnTemplate
+    val btnUpdateMedicine: String get() = medicineAction.btnUpdateMedicine
+    val btnEdit: String get() = medicineAction.btnEdit
+    val btnDelete: String get() = medicineAction.btnDelete
+    val deleteMedDialogTitle: String get() = medicineAction.deleteMedDialogTitle
+    val deleteMedQuestion: String get() = medicineAction.deleteMedQuestion
+    val deleteMedPatientLabel: String get() = medicineAction.deleteMedPatientLabel
+    val deleteMedNameLabel: String get() = medicineAction.deleteMedNameLabel
+    val deleteMedStrengthLabel: String get() = medicineAction.deleteMedStrengthLabel
+    val deleteMedDoctorWarning: String get() = medicineAction.deleteMedDoctorWarning
+    val btnConfirmDelete: String get() = medicineAction.btnConfirmDelete
+    val btnCancelUpper: String get() = medicineAction.btnCancelUpper
+    val foodTimingTitle: String get() = medicineAction.foodTimingTitle
+    val foodTimingSubtitle: String get() = medicineAction.foodTimingSubtitle
+    val confirmFoodTimingTemplate: String get() = medicineAction.confirmFoodTimingTemplate
+
+    // Local Management PIN & Offline Recovery
+    val pinProtectionTitle: String get() = pin.pinProtectionTitle
+    val pinUnlockedBadge: String get() = pin.pinUnlockedBadge
+    val pinLockedBadge: String get() = pin.pinLockedBadge
+    val lockManagementBtn: String get() = pin.lockManagementBtn
+    val unlockManagementTitle: String get() = pin.unlockManagementTitle
+    val unlockManagementSubtitle: String get() = pin.unlockManagementSubtitle
+    val pinLabel: String get() = pin.pinLabel
+    val newPinLabel: String get() = pin.newPinLabel
+    val confirmPinLabel: String get() = pin.confirmPinLabel
+    val currentPinLabel: String get() = pin.currentPinLabel
+    val unlockBtn: String get() = pin.unlockBtn
+    val forgotPinBtn: String get() = pin.forgotPinBtn
+    val changePinBtn: String get() = pin.changePinBtn
+    val recoveryCodeTitle: String get() = pin.recoveryCodeTitle
+    val recoveryCodeNotice: String get() = pin.recoveryCodeNotice
+    val recoveryCodeLabel: String get() = pin.recoveryCodeLabel
+    val securityQuestionLabel: String get() = pin.securityQuestionLabel
+    val securityQuestions: List<String> get() = pin.securityQuestions
+    val securityAnswerLabel: String get() = pin.securityAnswerLabel
+    val resetPinTitle: String get() = pin.resetPinTitle
+    val resetViaQuestionTab: String get() = pin.resetViaQuestionTab
+    val resetViaRecoveryCodeTab: String get() = pin.resetViaRecoveryCodeTab
+    val btnResetPin: String get() = pin.btnResetPin
+    val pinMismatchError: String get() = pin.pinMismatchError
+    val pinTooShortError: String get() = pin.pinTooShortError
+    val pinInvalidError: String get() = pin.pinInvalidError
+    val pinResetFailedError: String get() = pin.pinResetFailedError
+    val pinSavedToast: String get() = pin.pinSavedToast
+    val pinResetSuccessToast: String get() = pin.pinResetSuccessToast
+
+    // Language, Accessibility, About, Forms & Weekdays
+    val languageSettingsTitle: String get() = settings.languageSettingsTitle
+    val languageSettingsSubtitle: String get() = settings.languageSettingsSubtitle
+    val btnTestVoice: String get() = settings.btnTestVoice
+    val ttsAvailableMsgTemplate: String get() = settings.ttsAvailableMsgTemplate
+    val ttsUnavailableFallbackTemplate: String get() = settings.ttsUnavailableFallbackTemplate
+    val settingLargeTextTitle: String get() = settings.settingLargeTextTitle
+    val settingLargeTextSubtitle: String get() = settings.settingLargeTextSubtitle
+    val settingVoiceTitle: String get() = settings.settingVoiceTitle
+    val settingVoiceSubtitle: String get() = settings.settingVoiceSubtitle
+    val settingBackgroundAlarmsTitle: String get() = settings.settingBackgroundAlarmsTitle
+    val settingBackgroundAlarmsSubtitle: String get() = settings.settingBackgroundAlarmsSubtitle
+    val settingHideMedNamesTitle: String get() = settings.settingHideMedNamesTitle
+    val settingHideMedNamesSubtitle: String get() = settings.settingHideMedNamesSubtitle
+    val btnTestBackgroundReminder: String get() = settings.btnTestBackgroundReminder
+    val aboutMediMitraTitle: String get() = settings.aboutMediMitraTitle
+    val btnViewSplashScreen: String get() = settings.btnViewSplashScreen
+    val formTablet: String get() = settings.formTablet
+    val formCapsule: String get() = settings.formCapsule
+    val formSyrup: String get() = settings.formSyrup
+    val formInjection: String get() = settings.formInjection
+    val formDrops: String get() = settings.formDrops
+    val formInhaler: String get() = settings.formInhaler
+    val formOther: String get() = settings.formOther
+    val weekdayMon: String get() = settings.weekdayMon
+    val weekdayTue: String get() = settings.weekdayTue
+    val weekdayWed: String get() = settings.weekdayWed
+    val weekdayThu: String get() = settings.weekdayThu
+    val weekdayFri: String get() = settings.weekdayFri
+    val weekdaySat: String get() = settings.weekdaySat
+    val weekdaySun: String get() = settings.weekdaySun
+
+    // Toasts, Notifications & Validation Errors
+    val msgSwitchedPatientTemplate: String get() = messages.msgSwitchedPatientTemplate
+    val msgSavedPatientTemplate: String get() = messages.msgSavedPatientTemplate
+    val msgDeletedPatient: String get() = messages.msgDeletedPatient
+    val msgLanguageSetTemplate: String get() = messages.msgLanguageSetTemplate
+    val msgRecordedTakenTemplate: String get() = messages.msgRecordedTakenTemplate
+    val msgRemindLater: String get() = messages.msgRemindLater
+    val msgHelpRequestedTemplate: String get() = messages.msgHelpRequestedTemplate
+    val msgAddedMedicineTemplate: String get() = messages.msgAddedMedicineTemplate
+    val msgUpdatedMedicineTemplate: String get() = messages.msgUpdatedMedicineTemplate
+    val msgDeletedMedicineTemplate: String get() = messages.msgDeletedMedicineTemplate
+    val msgAlreadyConfirmedTakenTemplate: String get() = messages.msgAlreadyConfirmedTakenTemplate
+    val msgTestReminderSet: String get() = messages.msgTestReminderSet
+    val notifOpenBoxTemplate: String get() = messages.notifOpenBoxTemplate
+    val notifPatientPrefixTemplate: String get() = messages.notifPatientPrefixTemplate
+    val notifBtnTaken: String get() = messages.notifBtnTaken
+    val notifBtnLater: String get() = messages.notifBtnLater
+    val errMissingPatientName: String get() = messages.errMissingPatientName
+    val errInvalidDob: String get() = messages.errInvalidDob
+    val errMissingName: String get() = messages.errMissingName
+    val errMissingStrength: String get() = messages.errMissingStrength
+    val errMissingDosage: String get() = messages.errMissingDosage
+    val errInvalidStartDate: String get() = messages.errInvalidStartDate
+    val errInvalidEndDate: String get() = messages.errInvalidEndDate
+    val errMissingWeekdays: String get() = messages.errMissingWeekdays
+    val errInvalidInterval: String get() = messages.errInvalidInterval
+    val errInvalidTimes: String get() = messages.errInvalidTimes
+    val errDuplicateTimeInForm: String get() = messages.errDuplicateTimeInForm
+    val errMissingCustomFood: String get() = messages.errMissingCustomFood
+    val errDuplicateSchedule: String get() = messages.errDuplicateSchedule
+
     fun timeOfDayName(compartment: BoxCompartment): String = when (compartment) {
         BoxCompartment.A -> timeMorning
         BoxCompartment.B -> timeAfternoon
@@ -415,1137 +737,10 @@ data class AppStrings(
     }
 }
 
-private val ENGLISH_STRINGS = AppStrings(
-    appName = "MediMitra",
-    tagline = "Your Trusted Medicine Companion",
-    btnContinue = "Continue",
-    diceLogoContentDesc = "Official DICE Program Logo",
-    navHome = "Home",
-    navBox = "Medicine Boxes",
-    navHistory = "History",
-    navProfile = "Profile",
-    navLanguage = "Language",
-    onboardingWelcomeTitle = "Welcome to MediMitra",
-    onboardingWelcomeSubtitle = "Offline, simple medicine boxes and voice guidance for your family on this device.",
-    onboardingStepLanguageTitle = "Choose Your Language",
-    onboardingStepPinTitle = "Set Management PIN",
-    onboardingStepPinSubtitle = "Protects adding/editing patients, medicines, and schedules. Patients do not need this PIN to take medicines.",
-    onboardingStepPatientTitle = "Create First Patient Profile",
-    onboardingStepPatientSubtitle = "Add your first patient's details locally. No sample medicines are preloaded.",
-    onboardingBtnGetStarted = "Get Started",
-    onboardingBtnBack = "Back",
-    onboardingBtnFinish = "Save & Open MediMitra",
-    greetingMorning = "Good Morning, %s!",
-    greetingAfternoon = "Good Afternoon, %s!",
-    greetingEvening = "Good Evening, %s!",
-    greetingNight = "Good Night, %s!",
-    todayProgressTemplate = "%d/%d completed",
-    switchPatientBtn = "Switch Patient",
-    selectPatientTitle = "Select Patient",
-    managePatientsBtn = "Manage Patients",
-    addPatientBtn = "+ Add Patient",
-    noPatientsYetTitle = "No patient profile created yet",
-    noPatientsYetSubtitle = "Create the first patient profile to begin.",
-    currentMedicineHeader = "Current Medicine",
-    currentStatusDueNow = "Due Now",
-    currentStatusOverdue = "Overdue",
-    currentStatusUpcoming = "Upcoming",
-    allScheduledCompletedTitle = "All scheduled medicines completed",
-    allScheduledCompletedSubtitle = "You have confirmed all medicines scheduled for today.",
-    noScheduleTodayTitle = "No medicines scheduled yet",
-    noScheduleTodaySubtitle = "Tap Add Medicine with your Management PIN to add this patient's prescriptions.",
-    simultaneousDosesTemplate = "%d medicines at %s",
-    nextDoseAtTemplate = "Next dose at %s",
-    patientHomeBoxPrompt = "Medicine Boxes",
-    tapTimeOfDay = "Tap a colour box to view medicines",
-    hearInstructions = "Hear Instructions",
-    hearShort = "Hear",
-    openMedicineBtn = "OPEN MEDICINE",
-    timeMorning = "Morning",
-    timeAfternoon = "Afternoon",
-    timeEvening = "Evening",
-    timeNight = "Night",
-    colorYellow = "Yellow",
-    colorPink = "Pink",
-    colorBlue = "Blue",
-    colorPurple = "Purple",
-    boxWord = "Box",
-    sectionLabel = "Section",
-    foodBeforeLabel = "Before Eating",
-    foodBeforeNote = "Take before food",
-    foodAfterLabel = "After Eating",
-    foodAfterNote = "Take after eating",
-    foodWithLabel = "With Food",
-    foodWithNote = "Take while eating food",
-    foodEmptyLabel = "Empty Stomach",
-    foodEmptyNote = "Take first, before breakfast",
-    foodAnyLabel = "Any Time",
-    foodAnyNote = "Take with or without food",
-    foodCustomLabel = "Custom Doctor Instructions",
-    foodCustomNote = "Follow custom doctor instructions",
-    statusDueNow = "Due Now",
-    statusTaken = "Taken",
-    statusRemindLater = "Remind Later",
-    statusMissed = "Missed",
-    statusHelpNeeded = "Help Requested",
-    medicineTimeTitle = "Medicine Time",
-    noReminderSubtitle = "No reminder",
-    allCompletedToday = "All scheduled medicines completed.",
-    hearReminderAgain = "Hear Reminder Again",
-    btnTaken = "TAKEN",
-    btnRemindMeLater = "REMIND ME LATER",
-    btnNeedHelp = "NEED HELP",
-    safetyBannerReminder = "Patient confirmation only · Never double a missed dose.",
-    helpDialogTitle = "Need Help",
-    helpDialogSubtitleTemplate = "Emergency Contact: %s (%s)",
-    helpNoEmergencyContact = "No emergency contact number saved for this patient yet.",
-    helpReasonBox = "Cannot open medicine box",
-    helpReasonFood = "Not sure about food timing",
-    helpReasonDizzy = "Feeling dizzy or unwell",
-    callEmergencyContactBtn = "Call Emergency Contact",
-    btnCancel = "Cancel",
-    myMedicineBoxTitle = "My Medicine Box",
-    hearBoxGuide = "Hear Box Guide",
-    boxTapPrompt = "Tap any box above to view its medicines.",
-    noMedicinesInSectionTemplate = "No medicines assigned to this box section for %s.",
-    addMedicineBtn = "+ Add Medicine",
-    manageMedicinesBtn = "Manage Medicines",
-    btnClose = "Close",
-    medicineHistoryTitle = "Medicine History",
-    intakeLogSubtitleTemplate = "%s · Intake log",
-    hearHistoryGuide = "Hear History Guide",
-    safetyBannerHistory = "Never double a missed dose. Wait for the next scheduled time or check with your doctor.",
-    metricTakenTitle = "Taken",
-    metricPatientConfirmation = "Patient confirmation",
-    metricLaterMissedTitle = "Later / Missed",
-    metricHelpAlertsLabel = "Alerts / Snoozed",
-    noHistoryRecordedTemplate = "No dose history recorded yet for %s.",
-    historyConfirmedByTemplate = "Confirmed taken · %s",
-    historySnoozedByTemplate = "Remind Me Later · %s",
-    historyHelpByTemplate = "Help requested: %s",
-    historyMissedNote = "Do not double missed dose",
-    profileSettingsTitle = "Profile & Settings",
-    patientFormAddTitle = "Add Patient Profile",
-    patientFormEditTitle = "Edit Patient Profile",
-    patientFullNameLabel = "Patient Full Name *",
-    patientDobLabel = "Date of Birth (YYYY-MM-DD) *",
-    patientDobPlaceholder = "e.g. 1954-06-15",
-    calculatedAgeTemplate = "Calculated Age: %d years",
-    genderLabel = "Gender",
-    genderMale = "Male",
-    genderFemale = "Female",
-    genderOther = "Other",
-    bloodGroupOptionalLabel = "Blood Group (Optional)",
-    bloodGroupUnspecified = "Not Specified",
-    emergencyContactNameLabel = "Emergency Contact Name *",
-    emergencyContactPhoneLabel = "Emergency Contact Number *",
-    preferredLanguageLabel = "Preferred Language",
-    patientPhotoSectionTitle = "Patient Photograph",
-    patientPhotoHint = "Upload or take a photo shown at the top of the Home screen.",
-    btnTakePhoto = "Take Photo",
-    btnUploadPhoto = "Upload Photo",
-    btnRemovePhoto = "Remove Photo",
-    btnSavePatient = "Save Patient Profile",
-    deletePatientBtn = "Delete Patient",
-    deletePatientDialogTitle = "Delete Patient Profile",
-    deletePatientQuestion = "Are you sure you want to delete this patient?",
-    deletePatientWarning = "All medicines, schedules, photos, and history for this patient on this device will be permanently removed.",
-    manageMedicinesTitle = "Manage Medicines",
-    addMedicineTitle = "Add Medicine",
-    editMedicineTitle = "Edit Medicine",
-    medicinePhotoLabel = "Medicine Strip / Bottle Photo *",
-    medicinePreviewFallback = "Medicine Photo",
-    defaultStripLookLabel = "Or choose visual style:",
-    medicineNameLabel = "Medicine Name *",
-    medicineNamePlaceholder = "e.g. Metformin ER",
-    strengthLabel = "Strength *",
-    strengthPlaceholder = "e.g. 500 mg",
-    dosageLabel = "Dosage *",
-    dosagePlaceholder = "e.g. 1 Tablet or 5 ml",
-    medicineFormLabel = "Medicine Form *",
-    reminderTimeLabel = "Scheduled Time",
-    timeAndBoxSectionLabel = "Time of Day & Physical Box Section",
-    foodTimingInstructionLabel = "Food Timing Instruction",
-    chooseFoodTimingDesc = "Choose Food Timing",
-    customFoodInstructionLabel = "Custom doctor instructions *",
-    customFoodInstructionPlaceholder = "e.g. Dissolve in water 30 mins after dinner",
-    startDateLabel = "Start Date *",
-    endDateLabel = "End Date",
-    ongoingTreatmentLabel = "Ongoing treatment (no end date)",
-    scheduleTypeLabel = "Schedule Type *",
-    scheduleTypeEveryDay = "Every day",
-    scheduleTypeWeekdays = "Selected weekdays",
-    scheduleTypeCustom = "Custom recurrence",
-    customIntervalDaysLabel = "Repeat every (days)",
-    weekdaysLabel = "Select weekdays *",
-    scheduledTimesLabel = "Scheduled Times *",
-    addTimeSlotBtn = "+ Add Time",
-    removeTimeSlotBtn = "Remove",
-    reminderRepeatLabel = "Repeat Reminder If Unconfirmed",
-    repeatNoneLabel = "No repeat",
-    repeatEvery10Label = "Every 10 mins",
-    repeatEvery15Label = "Every 15 mins",
-    additionalInstructionsLabel = "Additional Instructions (Optional)",
-    additionalInstructionsPlaceholder = "e.g. Take with a full glass of water",
-    prescriptionRefLabel = "Prescription Ref (Optional)",
-    doctorNameLabel = "Doctor Name (Optional)",
-    saveToBoxBtnTemplate = "Save to %s %s (%s)",
-    btnUpdateMedicine = "Save Changes",
-    btnEdit = "Edit",
-    btnDelete = "Delete",
-    deleteMedDialogTitle = "Delete Medicine",
-    deleteMedQuestion = "Are you sure you want to delete this medicine?",
-    deleteMedPatientLabel = "Patient",
-    deleteMedNameLabel = "Medicine",
-    deleteMedStrengthLabel = "Strength",
-    deleteMedDoctorWarning = "Deleting a medicine stops future app reminders only and is not medical advice to stop treatment.",
-    btnConfirmDelete = "CONFIRM DELETE",
-    btnCancelUpper = "CANCEL",
-    foodTimingTitle = "Food Timing",
-    foodTimingSubtitle = "Select when to take this medicine",
-    confirmFoodTimingTemplate = "Confirm: %s",
-    pinProtectionTitle = "Local Management PIN",
-    pinUnlockedBadge = "Unlocked",
-    pinLockedBadge = "Locked",
-    lockManagementBtn = "Lock Management",
-    unlockManagementTitle = "Enter Management PIN",
-    unlockManagementSubtitle = "Management PIN is required to add or edit patients, medicines, and schedules.",
-    pinLabel = "Management PIN (4+ digits) *",
-    newPinLabel = "New PIN (4+ digits)",
-    confirmPinLabel = "Confirm PIN *",
-    currentPinLabel = "Current PIN",
-    unlockBtn = "Unlock",
-    forgotPinBtn = "Forgot PIN? Reset Offline",
-    changePinBtn = "Change / Recover PIN",
-    recoveryCodeTitle = "Save Your Offline Recovery Code",
-    recoveryCodeNotice = "Write this code down safely. Use it or your Security Answer to reset your Management PIN offline.",
-    recoveryCodeLabel = "Offline Recovery Code",
-    securityQuestionLabel = "Recovery Security Question *",
-    securityQuestions = listOf(
-        "What is the name of your birth town or village?",
-        "What was the name of your first school?",
-        "What is your favourite fruit or colour?"
-    ),
-    securityAnswerLabel = "Security Answer *",
-    resetPinTitle = "Offline PIN Recovery",
-    resetViaQuestionTab = "Security Question",
-    resetViaRecoveryCodeTab = "Recovery Code",
-    btnResetPin = "Reset PIN",
-    pinMismatchError = "PIN and Confirm PIN do not match.",
-    pinTooShortError = "PIN must be at least 4 digits and answer at least 2 characters.",
-    pinInvalidError = "Incorrect Management PIN.",
-    pinResetFailedError = "Verification failed. Please check your answer or recovery code.",
-    pinSavedToast = "Management PIN updated safely",
-    pinResetSuccessToast = "Management PIN reset successfully",
-    languageSettingsTitle = "Language Settings",
-    languageSettingsSubtitle = "Choose your reading and voice language",
-    btnTestVoice = "Test Voice",
-    ttsAvailableMsgTemplate = "%s voice is ready on this device.",
-    ttsUnavailableFallbackTemplate = "%s voice is not installed on this device. Screen text is in %s; voice falls back to device default.",
-    settingLargeTextTitle = "Extra-Large Text",
-    settingLargeTextSubtitle = "High-visibility font scaling",
-    settingVoiceTitle = "Voice Reminders",
-    settingVoiceSubtitle = "Speak medicine, box A–D & food timing",
-    settingBackgroundAlarmsTitle = "Offline Background Reminders",
-    settingBackgroundAlarmsSubtitle = "Ring, vibrate & speak even when app is closed",
-    settingHideMedNamesTitle = "Hide Medicine Names",
-    settingHideMedNamesSubtitle = "Show only medicine photos, colours & time of day",
-    btnTestBackgroundReminder = "Test Background Reminder (5s)",
-    aboutMediMitraTitle = "About MediMitra",
-    btnViewSplashScreen = "View Splash Screen",
-    formTablet = "Tablet",
-    formCapsule = "Capsule",
-    formSyrup = "Syrup",
-    formInjection = "Injection",
-    formDrops = "Drops",
-    formInhaler = "Inhaler",
-    formOther = "Other",
-    weekdayMon = "Mon",
-    weekdayTue = "Tue",
-    weekdayWed = "Wed",
-    weekdayThu = "Thu",
-    weekdayFri = "Fri",
-    weekdaySat = "Sat",
-    weekdaySun = "Sun",
-    msgSwitchedPatientTemplate = "Switched active patient to %s",
-    msgSavedPatientTemplate = "Saved patient profile for %s",
-    msgDeletedPatient = "Deleted patient profile from this device",
-    msgLanguageSetTemplate = "Language set to %s",
-    msgRecordedTakenTemplate = "Recorded: %s taken",
-    msgRemindLater = "Will remind again in 15 minutes",
-    msgHelpRequestedTemplate = "Help recorded for %s",
-    msgAddedMedicineTemplate = "Added %s for %s (%s %s)",
-    msgUpdatedMedicineTemplate = "Updated %s for %s",
-    msgDeletedMedicineTemplate = "Deleted %s for %s",
-    msgAlreadyConfirmedTakenTemplate = "%s is already confirmed taken for this scheduled time.",
-    msgTestReminderSet = "Test reminder set for 5s",
-    notifOpenBoxTemplate = "%s · %s. Open %s %s %s.",
-    notifPatientPrefixTemplate = "Patient: %s",
-    notifBtnTaken = "TAKEN",
-    notifBtnLater = "LATER 15m",
-    errMissingPatientName = "Please enter the patient's full name.",
-    errInvalidDob = "Please enter a valid Date of Birth (YYYY-MM-DD).",
-    errMissingName = "Please enter the medicine name.",
-    errMissingStrength = "Please enter medicine strength (e.g. 500 mg).",
-    errMissingDosage = "Please enter prescribed dosage (e.g. 1 Tablet).",
-    errInvalidStartDate = "Please enter a valid start date.",
-    errInvalidEndDate = "End date must be on or after the start date.",
-    errMissingWeekdays = "Please select at least one weekday.",
-    errInvalidInterval = "Repeat interval must be at least 1 day.",
-    errInvalidTimes = "Please add at least one valid scheduled time.",
-    errDuplicateTimeInForm = "Duplicate scheduled time found in this medicine.",
-    errMissingCustomFood = "Please enter the custom doctor instructions.",
-    errDuplicateSchedule = "Duplicate schedule: this medicine is already scheduled in this box at that time."
-)
-
-private val TELUGU_STRINGS = ENGLISH_STRINGS.copy(
-    appName = "మెడిమిత్ర",
-    tagline = "మీ నమ్మకమైన మందుల సహాయకుడు",
-    btnContinue = "కొనసాగండి",
-    diceLogoContentDesc = "అధికారిక DICE ప్రోగ్రామ్ లోగో",
-    navHome = "హోమ్",
-    navBox = "మందుల పెట్టెలు",
-    navHistory = "చరిత్ర",
-    navProfile = "ప్రొఫైల్",
-    navLanguage = "భాష",
-    onboardingWelcomeTitle = "మెడిమిత్రకు స్వాగతం",
-    onboardingWelcomeSubtitle = "ఇంటర్నెట్ లేకుండానే మీ కుటుంబ మందుల పెట్టెలు మరియు వాయిస్ మార్గదర్శనం.",
-    onboardingStepLanguageTitle = "మీ భాషను ఎంచుకోండి",
-    onboardingStepPinTitle = "నిర్వహణ PIN సెట్ చేయండి",
-    onboardingStepPinSubtitle = "రోగులు మరియు మందులను మార్చడానికి PIN అవసరం. మందులు వేసుకోవడానికి రోగికి PIN అవసరం లేదు.",
-    onboardingStepPatientTitle = "మొదటి రోగి ప్రొఫైల్ చేర్చండి",
-    onboardingStepPatientSubtitle = "మొదటి రోగి వివరాలను నమోదు చేయండి. ముందుగా ఏ నమూనా మందులు ఉండవు.",
-    onboardingBtnGetStarted = "ప్రారంభించండి",
-    onboardingBtnBack = "వెనక్కి",
-    onboardingBtnFinish = "సేవ్ చేసి ప్రారంభించండి",
-    greetingMorning = "శుభోదయం, %s!",
-    greetingAfternoon = "శుభ మధ్యాహ్నం, %s!",
-    greetingEvening = "శుభ సాయంత్రం, %s!",
-    greetingNight = "శుభ రాత్రి, %s!",
-    todayProgressTemplate = "%d/%d పూర్తయ్యాయి",
-    switchPatientBtn = "రోగిని మార్చండి",
-    selectPatientTitle = "రోగిని ఎంచుకోండి",
-    managePatientsBtn = "రోగుల నిర్వహణ",
-    addPatientBtn = "+ రోగిని చేర్చండి",
-    noPatientsYetTitle = "ఇంకా రోగి ప్రొఫైల్ లేదు",
-    noPatientsYetSubtitle = "ప్రారంభించడానికి మొదటి రోగి ప్రొఫైల్ సృష్టించండి.",
-    currentMedicineHeader = "ప్రస్తుత మందు",
-    currentStatusDueNow = "ఇప్పుడు వేసుకోవాలి",
-    currentStatusOverdue = "సమయం మించింది",
-    currentStatusUpcoming = "తదుపరి మోతాదు",
-    allScheduledCompletedTitle = "షెడ్యూల్ చేసిన మందులన్నీ పూర్తయ్యాయి",
-    allScheduledCompletedSubtitle = "ఈ రోజు వేసుకోవాల్సిన మందులన్నీ నిర్ధారించబడ్డాయి.",
-    noScheduleTodayTitle = "ఇంకా మందుల షెడ్యూల్ లేదు",
-    noScheduleTodaySubtitle = "ఈ రోగికి మందులు చేర్చడానికి నిర్వహణ PIN తో 'మందు జోడించండి' నొక్కండి.",
-    simultaneousDosesTemplate = "%2\$s కి %1\$d మందులు",
-    nextDoseAtTemplate = "తదుపరి మోతాదు %s కి",
-    patientHomeBoxPrompt = "మందుల పెట్టెలు",
-    tapTimeOfDay = "మందులు చూడటానికి రంగు పెట్టెను నొక్కండి",
-    hearInstructions = "సూచనలు వినండి",
-    hearShort = "వినండి",
-    openMedicineBtn = "మందు తెరవండి",
-    timeMorning = "ఉదయం",
-    timeAfternoon = "మధ్యాహ్నం",
-    timeEvening = "సాయంత్రం",
-    timeNight = "రాత్రి",
-    colorYellow = "పసుపు",
-    colorPink = "గులాబీ",
-    colorBlue = "నీలం",
-    colorPurple = "ఊదా",
-    boxWord = "పెట్టె",
-    sectionLabel = "విభాగం",
-    foodBeforeLabel = "భోజనానికి ముందు",
-    foodBeforeNote = "తినడానికి ముందు వేసుకోండి",
-    foodAfterLabel = "భోజనం తర్వాత",
-    foodAfterNote = "తిన్న తర్వాత వేసుకోండి",
-    foodWithLabel = "భోజనంతో పాటు",
-    foodWithNote = "తింటున్నప్పుడు వేసుకోండి",
-    foodEmptyLabel = "ఖాళీ కడుపుతో",
-    foodEmptyNote = "అల్పాహారానికి ముందే",
-    foodAnyLabel = "ఎప్పుడైనా",
-    foodAnyNote = "భోజనంతో లేదా లేకుండా",
-    foodCustomLabel = "వైద్యుల ప్రత్యేక సూచనలు",
-    foodCustomNote = "వైద్యులు చెప్పిన ప్రత్యేక సూచనలను పాటించండి",
-    statusDueNow = "ఇప్పుడు వేసుకోవాలి",
-    statusTaken = "వేసుకున్నారు",
-    statusRemindLater = "తర్వాత గుర్తుచేయి",
-    statusMissed = "తప్పిపోయింది",
-    statusHelpNeeded = "సహాయం కావాలి",
-    medicineTimeTitle = "మందు సమయం",
-    noReminderSubtitle = "రిమైండర్ లేదు",
-    allCompletedToday = "షెడ్యూల్ చేసిన మందులన్నీ పూర్తయ్యాయి.",
-    hearReminderAgain = "మళ్ళీ వినండి",
-    btnTaken = "తీసుకున్నాను",
-    btnRemindMeLater = "తర్వాత గుర్తుచేయండి",
-    btnNeedHelp = "సహాయం కావాలి",
-    safetyBannerReminder = "రోగి నిర్ధారణ మాత్రమే · మర్చిపోయిన మోతాదును రెట్టింపు చేయవద్దు.",
-    helpDialogTitle = "సహాయం కావాలి",
-    helpDialogSubtitleTemplate = "అత్యవసర సంప్రదింపు: %s (%s)",
-    helpNoEmergencyContact = "ఈ రోగికి అత్యవసర ఫోన్ నంబర్ ఇంకా సేవ్ చేయలేదు.",
-    helpReasonBox = "మందుల పెట్టె తెరవలేకపోతున్నాను",
-    helpReasonFood = "భోజన సమయం తెలియడం లేదు",
-    helpReasonDizzy = "తలతిరగడం లేదా అసౌకర్యంగా ఉంది",
-    callEmergencyContactBtn = "అత్యవసర నంబర్‌కు కాల్ చేయండి",
-    btnCancel = "రద్దు",
-    myMedicineBoxTitle = "నా మందుల పెట్టె",
-    hearBoxGuide = "పెట్టె సూచనలు వినండి",
-    boxTapPrompt = "మందులు చూడటానికి పైన ఉన్న పెట్టెపై నొక్కండి.",
-    noMedicinesInSectionTemplate = "%s గారికి ఈ పెట్టెలో మందులు లేవు.",
-    addMedicineBtn = "+ మందు జోడించండి",
-    manageMedicinesBtn = "మందుల నిర్వహణ",
-    btnClose = "మూసివేయి",
-    medicineHistoryTitle = "మందుల చరిత్ర",
-    intakeLogSubtitleTemplate = "%s · తీసుకున్న వివరాలు",
-    hearHistoryGuide = "చరిత్ర వివరాలు వినండి",
-    safetyBannerHistory = "మర్చిపోయిన మోతాదును ఎప్పుడూ రెట్టింపు చేయవద్దు.",
-    metricTakenTitle = "తీసుకున్నవి",
-    metricPatientConfirmation = "రోగి నిర్ధారణ",
-    metricLaterMissedTitle = "తర్వాత / తప్పినవి",
-    metricHelpAlertsLabel = "సహాయం / వాయిదా",
-    noHistoryRecordedTemplate = "%s గారికి ఇంకా చరిత్ర లేదు.",
-    historyConfirmedByTemplate = "నిర్ధారణ · %s",
-    historySnoozedByTemplate = "తర్వాత గుర్తుచేయి · %s",
-    historyHelpByTemplate = "సహాయం కోరిన కారణం: %s",
-    historyMissedNote = "రెట్టింపు చేయవద్దు",
-    profileSettingsTitle = "ప్రొఫైల్ & సెట్టింగ్స్",
-    patientFormAddTitle = "రోగి ప్రొఫైల్ చేర్చండి",
-    patientFormEditTitle = "రోగి వివరాలు మార్చండి",
-    patientFullNameLabel = "రోగి పూర్తి పేరు *",
-    patientDobLabel = "పుట్టిన తేదీ (YYYY-MM-DD) *",
-    patientDobPlaceholder = "ఉదా. 1954-06-15",
-    calculatedAgeTemplate = "లెక్కించిన వయస్సు: %d సంవత్సరాలు",
-    genderLabel = "లింగం",
-    genderMale = "పురుషుడు",
-    genderFemale = "స్త్రీ",
-    genderOther = "ఇతర",
-    bloodGroupOptionalLabel = "రక్త వర్గం (ఐచ్ఛికం)",
-    bloodGroupUnspecified = "పేర్కొనలేదు",
-    emergencyContactNameLabel = "అత్యవసర సంప్రదింపు పేరు *",
-    emergencyContactPhoneLabel = "అత్యవసర ఫోన్ నంబర్ *",
-    preferredLanguageLabel = "ప్రాధాన్య భాష",
-    patientPhotoSectionTitle = "రోగి ఫోటో",
-    patientPhotoHint = "హోమ్ స్క్రీన్ పైభాగంలో కనిపించే స్పష్టమైన ఫోటోను చేర్చండి.",
-    btnTakePhoto = "ఫోటో తీయండి",
-    btnUploadPhoto = "ఫోటో ఎంచుకోండి",
-    btnRemovePhoto = "ఫోటో తొలగించు",
-    btnSavePatient = "రోగి ప్రొఫైల్ సేవ్ చేయండి",
-    deletePatientBtn = "రోగిని తొలగించు",
-    deletePatientDialogTitle = "రోగి ప్రొఫైల్ తొలగించండి",
-    deletePatientQuestion = "మీరు ఖచ్చితంగా ఈ రోగిని తొలగించాలనుకుంటున్నారా?",
-    deletePatientWarning = "ఈ పరికరంలోని ఈ రోగి మందులు, షెడ్యూల్‌లు మరియు చరిత్ర శాశ్వతంగా తొలగించబడతాయి.",
-    manageMedicinesTitle = "మందుల నిర్వహణ",
-    addMedicineTitle = "మందు జోడించండి",
-    editMedicineTitle = "మందు వివరాలు మార్చండి",
-    medicinePhotoLabel = "మందు స్ట్రిప్ / బాటిల్ ఫోటో *",
-    medicinePreviewFallback = "మందు ఫోటో",
-    defaultStripLookLabel = "లేదా నమూనా స్ట్రిప్ ఎంచుకోండి:",
-    medicineNameLabel = "మందు పేరు *",
-    medicineNamePlaceholder = "ఉదా. మెట్‌ఫార్మిన్ ER",
-    strengthLabel = "శక్తి (Strength) *",
-    strengthPlaceholder = "ఉదా. 500 mg",
-    dosageLabel = "మోతాదు *",
-    dosagePlaceholder = "ఉదా. 1 టాబ్లెట్",
-    medicineFormLabel = "మందు రూపం *",
-    reminderTimeLabel = "సమయం",
-    timeAndBoxSectionLabel = "సమయం & మందుల పెట్టె విభాగం",
-    foodTimingInstructionLabel = "భోజన సమయ సూచన",
-    chooseFoodTimingDesc = "భోజన సమయం ఎంచుకోండి",
-    customFoodInstructionLabel = "వైద్యుల ప్రత్యేక సూచనలు *",
-    customFoodInstructionPlaceholder = "ఉదా. భోజనం తర్వాత 30 నిమిషాలకు వేసుకోండి",
-    startDateLabel = "ప్రారంభ తేదీ *",
-    endDateLabel = "ముగింపు తేదీ",
-    ongoingTreatmentLabel = "నిరంతర చికిత్స (ముగింపు తేదీ లేదు)",
-    scheduleTypeLabel = "షెడ్యూల్ రకం *",
-    scheduleTypeEveryDay = "ప్రతి రోజు",
-    scheduleTypeWeekdays = "ఎంచుకున్న వారపు రోజులు",
-    scheduleTypeCustom = "ప్రత్యేక రోజుల విరామం",
-    customIntervalDaysLabel = "ప్రతి ఎన్ని రోజులకు",
-    weekdaysLabel = "వారపు రోజులు ఎంచుకోండి *",
-    scheduledTimesLabel = "సమయాలు *",
-    addTimeSlotBtn = "+ సమయం చేర్చు",
-    removeTimeSlotBtn = "తొలగించు",
-    reminderRepeatLabel = "నిర్ధారించకపోతే మళ్ళీ గుర్తుచేయి",
-    repeatNoneLabel = "పునరావృతం లేదు",
-    repeatEvery10Label = "ప్రతి 10 నిమిషాలకు",
-    repeatEvery15Label = "ప్రతి 15 నిమిషాలకు",
-    additionalInstructionsLabel = "అదనపు సూచనలు (ఐచ్ఛికం)",
-    additionalInstructionsPlaceholder = "ఉదా. పూర్తి గ్లాసు నీటితో వేసుకోండి",
-    prescriptionRefLabel = "ప్రిస్క్రిప్షన్ నంబర్ (ఐచ్ఛికం)",
-    doctorNameLabel = "డాక్టర్ పేరు (ఐచ్ఛికం)",
-    saveToBoxBtnTemplate = "%s %s (%s) లో సేవ్ చేయండి",
-    btnUpdateMedicine = "మార్పులు సేవ్ చేయండి",
-    btnEdit = "మార్చు",
-    btnDelete = "తొలగించు",
-    deleteMedDialogTitle = "మందు తొలగించండి",
-    deleteMedQuestion = "మీరు ఖచ్చితంగా ఈ మందును తొలగించాలనుకుంటున్నారా?",
-    deleteMedPatientLabel = "రోగి",
-    deleteMedNameLabel = "మందు",
-    deleteMedStrengthLabel = "శక్తి",
-    deleteMedDoctorWarning = "మందును తొలగించడం వల్ల భవిష్యత్ రిమైండర్లు మాత్రమే ఆగుతాయి.",
-    btnConfirmDelete = "తొలగించు",
-    btnCancelUpper = "రద్దు",
-    foodTimingTitle = "భోజన సమయం",
-    foodTimingSubtitle = "మందు ఎప్పుడు వేసుకోవాలో ఎంచుకోండి",
-    confirmFoodTimingTemplate = "నిర్ధారించండి: %s",
-    pinProtectionTitle = "స్థానిక నిర్వహణ PIN",
-    pinUnlockedBadge = "అన్‌లాక్ చేయబడింది",
-    pinLockedBadge = "లాక్ చేయబడింది",
-    lockManagementBtn = "నిర్వహణను లాక్ చేయి",
-    unlockManagementTitle = "నిర్వహణ PIN నమోదు చేయండి",
-    unlockManagementSubtitle = "రోగులు లేదా మందులను మార్చడానికి నిర్వహణ PIN అవసరం.",
-    pinLabel = "నిర్వహణ PIN (4+ అంకెలు) *",
-    newPinLabel = "కొత్త PIN (4+ అంకెలు)",
-    confirmPinLabel = "PIN నిర్ధారించండి *",
-    currentPinLabel = "ప్రస్తుత PIN",
-    unlockBtn = "అన్‌లాక్",
-    forgotPinBtn = "PIN మర్చిపోయారా? ఆఫ్‌లైన్ రీసెట్",
-    changePinBtn = "PIN మార్చండి / రీసెట్",
-    recoveryCodeTitle = "మీ ఆఫ్‌లైన్ రికవరీ కోడ్ సేవ్ చేయండి",
-    recoveryCodeNotice = "ఈ కోడ్‌ను సురక్షితంగా రాసుకోండి. PIN మర్చిపోయినప్పుడు ఆఫ్‌లైన్‌లో రీసెట్ చేయవచ్చు.",
-    recoveryCodeLabel = "ఆఫ్‌లైన్ రికవరీ కోడ్",
-    securityQuestionLabel = "భద్రతా ప్రశ్న *",
-    securityQuestions = listOf(
-        "మీరు పుట్టిన ఊరు లేదా పట్టణం పేరు ఏమిటి?",
-        "మీ మొదటి పాఠశాల పేరు ఏమిటి?",
-        "మీకు ఇష్టమైన రంగు లేదా పండు ఏది?"
-    ),
-    securityAnswerLabel = "భద్రతా సమాధానం *",
-    resetPinTitle = "ఆఫ్‌లైన్ PIN రీసెట్",
-    resetViaQuestionTab = "భద్రతా ప్రశ్న",
-    resetViaRecoveryCodeTab = "రికవరీ కోడ్",
-    btnResetPin = "PIN రీసెట్ చేయండి",
-    pinMismatchError = "PIN మరియు నిర్ధారణ PIN సరిపోలలేదు.",
-    pinTooShortError = "PIN కనీసం 4 అంకెలు ఉండాలి మరియు సమాధానం కనీసం 2 అక్షరాలు ఉండాలి.",
-    pinInvalidError = "తప్పు నిర్వహణ PIN.",
-    pinResetFailedError = "సమాధానం లేదా రికవరీ కోడ్ తప్పుగా ఉంది.",
-    pinSavedToast = "నిర్వహణ PIN సురక్షితంగా అప్‌డేట్ చేయబడింది",
-    pinResetSuccessToast = "నిర్వహణ PIN రీసెట్ చేయబడింది",
-    languageSettingsTitle = "భాషా సెట్టింగ్‌లు",
-    languageSettingsSubtitle = "చదవడానికి మరియు వాయిస్ కోసం మీ భాషను ఎంచుకోండి",
-    btnTestVoice = "వాయిస్ పరీక్షించు",
-    ttsAvailableMsgTemplate = "%s వాయిస్ ఈ పరికరంలో సిద్ధంగా ఉంది.",
-    ttsUnavailableFallbackTemplate = "%s వాయిస్ ఈ పరికరంలో లేదు. స్క్రీన్ మొత్తం %s లో ఉంది; వాయిస్ డిఫాల్ట్ భాషలో వినిపిస్తుంది.",
-    settingLargeTextTitle = "పెద్ద అక్షరాలు",
-    settingLargeTextSubtitle = "సులభంగా కనిపించే పెద్ద ఫాంట్",
-    settingVoiceTitle = "వాయిస్ రిమైండర్లు",
-    settingVoiceSubtitle = "మందు, పెట్టె & భోజన సమయం చెప్తుంది",
-    settingBackgroundAlarmsTitle = "ఆఫ్‌లైన్ బ్యాక్‌గ్రౌండ్ రిమైండర్లు",
-    settingBackgroundAlarmsSubtitle = "యాప్ మూసివేసినా అలారం మోగుతుంది",
-    settingHideMedNamesTitle = "మందుల పేర్లు దాచు",
-    settingHideMedNamesSubtitle = "మందు ఫోటోలు, రంగులు & సమయం మాత్రమే చూపు",
-    btnTestBackgroundReminder = "టెస్ట్ రిమైండర్ (5 సెకన్లు)",
-    aboutMediMitraTitle = "మెడిమిత్ర గురించి",
-    btnViewSplashScreen = "స్ప్లాష్ స్క్రీన్ చూడండి",
-    formTablet = "టాబ్లెట్",
-    formCapsule = "క్యాప్సూల్",
-    formSyrup = "సిరప్",
-    formInjection = "ఇంజెక్షన్",
-    formDrops = "చుక్కలు",
-    formInhaler = "ఇన్హేలర్",
-    formOther = "ఇతర",
-    weekdayMon = "సోమ",
-    weekdayTue = "మంగళ",
-    weekdayWed = "బుధ",
-    weekdayThu = "గురు",
-    weekdayFri = "శుక్ర",
-    weekdaySat = "శని",
-    weekdaySun = "ఆది",
-    msgSwitchedPatientTemplate = "ప్రస్తుత రోగి: %s",
-    msgSavedPatientTemplate = "%s ప్రొఫైల్ సేవ్ చేయబడింది",
-    msgDeletedPatient = "రోగి ప్రొఫైల్ తొలగించబడింది",
-    msgLanguageSetTemplate = "భాష %s కి మార్చబడింది",
-    msgRecordedTakenTemplate = "నమోదు: %s తీసుకున్నారు",
-    msgRemindLater = "15 నిమిషాల్లో మళ్ళీ గుర్తు చేస్తాము",
-    msgHelpRequestedTemplate = "%s కోసం సహాయం నమోదైంది",
-    msgAddedMedicineTemplate = "%2\$s కోసం %1\$s (%3\$s %4\$s) జోడించబడింది",
-    msgUpdatedMedicineTemplate = "%2\$s కోసం %1\$s అప్‌డేట్ చేయబడింది",
-    msgDeletedMedicineTemplate = "%2\$s కోసం %1\$s తొలగించబడింది",
-    msgAlreadyConfirmedTakenTemplate = "%s ఈ సమయానికి ఇప్పటికే తీసుకున్నట్లు నమోదైంది.",
-    msgTestReminderSet = "5 సెకన్లలో టెస్ట్ రిమైండర్ వస్తుంది",
-    notifOpenBoxTemplate = "%s · %s. %s %s %s తెరవండి.",
-    notifPatientPrefixTemplate = "రోగి: %s",
-    notifBtnTaken = "తీసుకున్నాను",
-    notifBtnLater = "15ని తర్వాత",
-    errMissingPatientName = "దయచేసి రోగి పూర్తి పేరు నమోదు చేయండి.",
-    errInvalidDob = "దయచేసి సరైన పుట్టిన తేదీ (YYYY-MM-DD) నమోదు చేయండి.",
-    errMissingName = "దయచేసి మందు పేరు నమోదు చేయండి.",
-    errMissingStrength = "దయచేసి మందు శక్తిని నమోదు చేయండి.",
-    errMissingDosage = "దయచేసి మోతాదు నమోదు చేయండి.",
-    errInvalidStartDate = "సరైన ప్రారంభ తేదీని నమోదు చేయండి.",
-    errInvalidEndDate = "ముగింపు తేదీ ప్రారంభ తేదీ కంటే వెనుక ఉండకూడదు.",
-    errMissingWeekdays = "కనీసం ఒక వారపు రోజును ఎంచుకోండి.",
-    errInvalidInterval = "రోజుల విరామం కనీసం 1 ఉండాలి.",
-    errInvalidTimes = "కనీసం ఒక సరైన సమయాన్ని జోడించండి.",
-    errDuplicateTimeInForm = "ఒకే మందులో ఒకే సమయం రెండుసార్లు ఉంది.",
-    errMissingCustomFood = "దయచేసి వైద్యుల ప్రత్యేక సూచనలను నమోదు చేయండి.",
-    errDuplicateSchedule = "నకిలీ షెడ్యూల్: ఈ మందు ఇప్పటికే ఈ పెట్టెలో ఇదే సమయానికి ఉంది."
-)
-
-private val TAMIL_STRINGS = ENGLISH_STRINGS.copy(
-    appName = "மெடிமித்ரா",
-    tagline = "உங்கள் நம்பகமான மருந்து துணைவன்",
-    btnContinue = "தொடரவும்",
-    diceLogoContentDesc = "அதிகாரப்பூர்வ DICE திட்ட லோகோ",
-    navHome = "முகப்பு",
-    navBox = "மருந்து பெட்டி",
-    navHistory = "வரலாறு",
-    navProfile = "சுயவிவரம்",
-    navLanguage = "மொழி",
-    onboardingWelcomeTitle = "மெடிமித்ராவிற்கு வரவேற்கிறோம்",
-    onboardingWelcomeSubtitle = "இணையம் இன்றி உங்கள் குடும்பத்திற்கான எளிய மருந்துப் பெட்டி மற்றும் குரல் வழிகாட்டி.",
-    onboardingStepLanguageTitle = "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
-    onboardingStepPinTitle = "நிர்வாக PIN அமைக்கவும்",
-    onboardingStepPinSubtitle = "நோயாளிகள் மற்றும் மருந்துகளை மாற்ற PIN தேவை. மருந்து எடுக்க PIN தேவையில்லை.",
-    onboardingStepPatientTitle = "முதல் நோயாளி சுயவிவரம்",
-    onboardingStepPatientSubtitle = "முதல் நோயாளியின் விவரங்களை உள்ளிடவும். மாதிரி மருந்துகள் எதுவும் இல்லை.",
-    onboardingBtnGetStarted = "தொடங்கவும்",
-    onboardingBtnBack = "பின்செல்",
-    onboardingBtnFinish = "சேமித்து திறக்கவும்",
-    greetingMorning = "காலை வணக்கம், %s!",
-    greetingAfternoon = "மதிய வணக்கம், %s!",
-    greetingEvening = "மாலை வணக்கம், %s!",
-    greetingNight = "இரவு வணக்கம், %s!",
-    todayProgressTemplate = "%d/%d முடிந்தது",
-    switchPatientBtn = "நோயாளியை மாற்று",
-    selectPatientTitle = "நோயாளியைத் தேர்ந்தெடுக்கவும்",
-    managePatientsBtn = "நோயாளிகள் நிர்வாகம்",
-    addPatientBtn = "+ நோயாளி சேர்",
-    noPatientsYetTitle = "இன்னும் நோயாளி சேர்க்கப்படவில்லை",
-    noPatientsYetSubtitle = "தொடங்க முதல் நோயாளியைச் சேர்க்கவும்.",
-    currentMedicineHeader = "தற்போதைய மருந்து",
-    currentStatusDueNow = "இப்போது எடுக்க வேண்டும்",
-    currentStatusOverdue = "தாமதமானது",
-    currentStatusUpcoming = "அடுத்து வருவது",
-    allScheduledCompletedTitle = "திட்டமிடப்பட்ட அனைத்து மருந்துகளும் முடிந்தன",
-    allScheduledCompletedSubtitle = "இன்றைய அனைத்து மருந்துகளையும் உறுதிப்படுத்திவிட்டீர்கள்.",
-    noScheduleTodayTitle = "இன்னும் மருந்துகள் திட்டமிடப்படவில்லை",
-    noScheduleTodaySubtitle = "மருந்து சேர்க்க நிர்வாக PIN உடன் 'மருந்து சேர்' என்பதைத் தட்டவும்.",
-    simultaneousDosesTemplate = "%2\$s மணிக்கு %1\$d மருந்துகள்",
-    nextDoseAtTemplate = "அடுத்த மருந்து %s மணிக்கு",
-    patientHomeBoxPrompt = "மருந்து பெட்டிகள்",
-    tapTimeOfDay = "மருந்துகளைப் பார்க்க பெட்டியைத் தொடவும்",
-    hearInstructions = "வழிமுறைகளைக் கேட்கவும்",
-    hearShort = "கேட்க",
-    openMedicineBtn = "மருந்தைத் திற",
-    timeMorning = "காலை",
-    timeAfternoon = "மதியம்",
-    timeEvening = "மாலை",
-    timeNight = "இரவு",
-    colorYellow = "மஞ்சள்",
-    colorPink = "இளஞ்சிவப்பு",
-    colorBlue = "நீலம்",
-    colorPurple = "ஊதா",
-    boxWord = "பெட்டி",
-    sectionLabel = "பிரிவு",
-    foodBeforeLabel = "உணவுக்கு முன்",
-    foodBeforeNote = "சாப்பிடும் முன் எடுக்கவும்",
-    foodAfterLabel = "உணவுக்குப் பின்",
-    foodAfterNote = "சாப்பிட்ட பின் எடுக்கவும்",
-    foodWithLabel = "உணவுடன்",
-    foodWithNote = "சாப்பிடும் போது எடுக்கவும்",
-    foodEmptyLabel = "வெறும் வயிற்றில்",
-    foodEmptyNote = "காலை உணவுக்கு முன்",
-    foodAnyLabel = "எப்போது வேண்டுமானாலும்",
-    foodAnyNote = "உணவுடன் அல்லது தனியாக",
-    foodCustomLabel = "மருத்துவர் சிறப்பு அறிவுரை",
-    foodCustomNote = "மருத்துவரின் சிறப்பு அறிவுரையைப் பின்பற்றவும்",
-    statusDueNow = "இப்போது எடுக்க வேண்டும்",
-    statusTaken = "எடுக்கப்பட்டது",
-    statusRemindLater = "பின்னர் நினைவூட்டு",
-    statusMissed = "தவறவிட்டது",
-    statusHelpNeeded = "உதவி தேவை",
-    medicineTimeTitle = "மருந்து நேரம்",
-    noReminderSubtitle = "நினைவூட்டல் இல்லை",
-    allCompletedToday = "திட்டமிடப்பட்ட அனைத்து மருந்துகளும் முடிந்தன.",
-    hearReminderAgain = "மீண்டும் கேட்கவும்",
-    btnTaken = "எடுத்துக்கொண்டேன்",
-    btnRemindMeLater = "பின்னர் நினைவூட்டு",
-    btnNeedHelp = "உதவி தேவை",
-    safetyBannerReminder = "நோயாளி உறுதிப்படுத்தல் மட்டும் · தவறிய மருந்தை இரட்டிப்பாக்க வேண்டாம்.",
-    helpDialogTitle = "உதவி தேவை",
-    helpDialogSubtitleTemplate = "அவசர தொடர்பு: %s (%s)",
-    helpNoEmergencyContact = "இந்த நோயாளிக்கு அவசர தொலைபேசி எண் சேமிக்கப்படவில்லை.",
-    helpReasonBox = "மருந்து பெட்டியைத் திறக்க முடியவில்லை",
-    helpReasonFood = "உணவு நேரம் தெரியவில்லை",
-    helpReasonDizzy = "தலைசுற்றல் அல்லது அசௌகரியம்",
-    callEmergencyContactBtn = "அவசர எண்ணை அழைக்கவும்",
-    btnCancel = "ரத்து",
-    myMedicineBoxTitle = "என் மருந்து பெட்டி",
-    hearBoxGuide = "பெட்டி வழிகாட்டி கேட்கவும்",
-    boxTapPrompt = "மருந்துகளைப் பார்க்க மேலே உள்ள பெட்டியைத் தொடவும்.",
-    noMedicinesInSectionTemplate = "%s அவர்களுக்கு இந்த பெட்டியில் மருந்துகள் இல்லை.",
-    addMedicineBtn = "+ மருந்து சேர்",
-    manageMedicinesBtn = "மருந்துகள் நிர்வாகம்",
-    btnClose = "மூடு",
-    medicineHistoryTitle = "மருந்து வரலாறு",
-    intakeLogSubtitleTemplate = "%s · பதிவுகள்",
-    hearHistoryGuide = "வரலாறு கேட்கவும்",
-    safetyBannerHistory = "தவறிய மருந்தை எப்போதும் இரட்டிப்பாக எடுக்க வேண்டாம்.",
-    metricTakenTitle = "எடுத்தவை",
-    metricPatientConfirmation = "நோயாளி உறுதி",
-    metricLaterMissedTitle = "தாமதம் / தவறியவை",
-    metricHelpAlertsLabel = "உதவி / ஒத்திவைப்பு",
-    noHistoryRecordedTemplate = "%s அவர்களுக்கு இன்னும் பதிவு இல்லை.",
-    historyConfirmedByTemplate = "எடுக்கப்பட்டது · %s",
-    historySnoozedByTemplate = "பின்னர் நினைவூட்டு · %s",
-    historyHelpByTemplate = "உதவி கோரப்பட்டது: %s",
-    historyMissedNote = "இரண்டு மடங்கு எடுக்க வேண்டாம்",
-    profileSettingsTitle = "சுயவிவரம் & அமைப்புகள்",
-    patientFormAddTitle = "நோயாளி சேர்",
-    patientFormEditTitle = "நோயாளி விவரம் திருத்து",
-    patientFullNameLabel = "நோயாளியின் முழு பெயர் *",
-    patientDobLabel = "பிறந்த தேதி (YYYY-MM-DD) *",
-    patientDobPlaceholder = "உதா. 1954-06-15",
-    calculatedAgeTemplate = "வயது: %d ஆண்டுகள்",
-    genderLabel = "பாலினம்",
-    genderMale = "ஆண்",
-    genderFemale = "பெண்",
-    genderOther = "மற்றவை",
-    bloodGroupOptionalLabel = "இரத்த வகை (விருப்பம்)",
-    bloodGroupUnspecified = "குறிப்பிடப்படவில்லை",
-    emergencyContactNameLabel = "அவசர தொடர்பு பெயர் *",
-    emergencyContactPhoneLabel = "அவசர தொடர்பு எண் *",
-    preferredLanguageLabel = "விரும்பிய மொழி",
-    patientPhotoSectionTitle = "நோயாளி புகைப்படம்",
-    patientPhotoHint = "முகப்புத் திரையில் தெரியும் புகைப்படத்தைச் சேர்க்கவும்.",
-    btnTakePhoto = "புகைப்படம் எடு",
-    btnUploadPhoto = "படம் தேர்ந்தெடு",
-    btnRemovePhoto = "படம் நீக்கு",
-    btnSavePatient = "சேமிக்கவும்",
-    deletePatientBtn = "நோயாளியை நீக்கு",
-    deletePatientDialogTitle = "நோயாளியை நீக்கவா",
-    deletePatientQuestion = "இந்த நோயாளியை நிச்சயமாக நீக்க விரும்புகிறீர்களா?",
-    deletePatientWarning = "இந்த நோயாளியின் மருந்துகள், அட்டவணைகள் மற்றும் வரலாறு அனைத்தும் நீக்கப்படும்.",
-    manageMedicinesTitle = "மருந்துகள் நிர்வாகம்",
-    addMedicineTitle = "மருந்து சேர்க்கவும்",
-    editMedicineTitle = "மருந்து திருத்தவும்",
-    medicinePhotoLabel = "மருந்து அட்டை / பாட்டில் படம் *",
-    medicinePreviewFallback = "மருந்து படம்",
-    defaultStripLookLabel = "அல்லது மாதிரி படம் தேர்வு செய்க:",
-    medicineNameLabel = "மருந்தின் பெயர் *",
-    medicineNamePlaceholder = "உதா. Metformin ER",
-    strengthLabel = "அளவு (Strength) *",
-    strengthPlaceholder = "உதா. 500 mg",
-    dosageLabel = "மருந்து அளவு *",
-    dosagePlaceholder = "உதா. 1 மாத்திரை",
-    medicineFormLabel = "மருந்து வகை *",
-    reminderTimeLabel = "நேரம்",
-    timeAndBoxSectionLabel = "நேரம் & மருந்துப் பெட்டி பிரிவு",
-    foodTimingInstructionLabel = "உணவு நேர அறிவுரை",
-    chooseFoodTimingDesc = "உணவு நேரம் தேர்வு செய்க",
-    customFoodInstructionLabel = "மருத்துவர் சிறப்பு அறிவுரை *",
-    customFoodInstructionPlaceholder = "உதா. உணவுக்குப் பின் 30 நிமிடம் கழித்து",
-    startDateLabel = "தொடக்கத் தேதி *",
-    endDateLabel = "முடிவு தேதி",
-    ongoingTreatmentLabel = "தொடர் சிகிச்சை (முடிவு தேதி இல்லை)",
-    scheduleTypeLabel = "அட்டவணை வகை *",
-    scheduleTypeEveryDay = "தினமும்",
-    scheduleTypeWeekdays = "தேர்ந்தெடுத்த நாட்கள்",
-    scheduleTypeCustom = "தனிப்பயன் இடைவெளி",
-    customIntervalDaysLabel = "எத்தனை நாட்களுக்கு ஒருமுறை",
-    weekdaysLabel = "கிழமைகளைத் தேர்ந்தெடுக்கவும் *",
-    scheduledTimesLabel = "திட்டமிட்ட நேரங்கள் *",
-    addTimeSlotBtn = "+ நேரம் சேர்",
-    removeTimeSlotBtn = "நீக்கு",
-    reminderRepeatLabel = "உறுதி செய்யாவிட்டால் மீண்டும் நினைவூட்டு",
-    repeatNoneLabel = "மீண்டும் இல்லை",
-    repeatEvery10Label = "10 நிமிடத்திற்கு ஒருமுறை",
-    repeatEvery15Label = "15 நிமிடத்திற்கு ஒருமுறை",
-    additionalInstructionsLabel = "கூடுதல் குறிப்புகள் (விருப்பம்)",
-    additionalInstructionsPlaceholder = "உதா. ஒரு கிளாஸ் தண்ணீருடன்",
-    prescriptionRefLabel = "மருந்துச் சீட்டு எண் (விருப்பம்)",
-    doctorNameLabel = "மருத்துவர் பெயர் (விருப்பம்)",
-    saveToBoxBtnTemplate = "%s %s (%s) இல் சேமிக்கவும்",
-    btnUpdateMedicine = "மாற்றங்களைச் சேமி",
-    btnEdit = "திருத்து",
-    btnDelete = "நீக்கு",
-    deleteMedDialogTitle = "மருந்தை நீக்கவும்",
-    deleteMedQuestion = "இந்த மருந்தை நிச்சயமாக நீக்க விரும்புகிறீர்களா?",
-    deleteMedPatientLabel = "நோயாளி",
-    deleteMedNameLabel = "மருந்து",
-    deleteMedStrengthLabel = "அளவு",
-    deleteMedDoctorWarning = "மருந்தை நீக்குவது எதிர்கால நினைவூட்டல்களை மட்டுமே நிறுத்தும்.",
-    btnConfirmDelete = "நீக்கவும்",
-    btnCancelUpper = "ரத்து",
-    foodTimingTitle = "உணவு நேரம்",
-    foodTimingSubtitle = "மருந்து எடுக்கும் நேரத்தைத் தேர்ந்தெடுக்கவும்",
-    confirmFoodTimingTemplate = "உறுதி செய்: %s",
-    pinProtectionTitle = "உள்ளூர் நிர்வாக PIN",
-    pinUnlockedBadge = "திறக்கப்பட்டது",
-    pinLockedBadge = "பூட்டப்பட்டது",
-    lockManagementBtn = "நிர்வாகத்தைப் பூட்டு",
-    unlockManagementTitle = "நிர்வாக PIN உள்ளிடவும்",
-    unlockManagementSubtitle = "நோயாளி அல்லது மருந்துகளை மாற்ற நிர்வாக PIN தேவை.",
-    pinLabel = "நிர்வாக PIN (4+ இலக்கங்கள்) *",
-    newPinLabel = "புதிய PIN (4+ இலக்கங்கள்)",
-    confirmPinLabel = "PIN உறுதி செய்க *",
-    currentPinLabel = "தற்போதைய PIN",
-    unlockBtn = "திற",
-    forgotPinBtn = "PIN மறந்துவிட்டதா? ஆஃப்லைன் மீட்டமைப்பு",
-    changePinBtn = "PIN மாற்று / மீட்டமை",
-    recoveryCodeTitle = "ஆஃப்லைன் மீட்பு குறியீட்டைச் சேமிக்கவும்",
-    recoveryCodeNotice = "இந்த குறியீட்டை பாதுகாப்பாக எழுதி வைக்கவும். PIN மறந்தால் ஆஃப்லைனில் மீட்டமைக்கலாம்.",
-    recoveryCodeLabel = "ஆஃப்லைன் மீட்பு குறியீடு",
-    securityQuestionLabel = "பாதுகாப்பு கேள்வி *",
-    securityQuestions = listOf(
-        "நீங்கள் பிறந்த ஊர் எது?",
-        "உங்கள் முதல் பள்ளியின் பெயர் என்ன?",
-        "உங்களுக்கு பிடித்த நிறம் அல்லது பழம் எது?"
-    ),
-    securityAnswerLabel = "பாதுகாப்பு பதில் *",
-    resetPinTitle = "ஆஃப்லைன் PIN மீட்டமைப்பு",
-    resetViaQuestionTab = "பாதுகாப்பு கேள்வி",
-    resetViaRecoveryCodeTab = "மீட்பு குறியீடு",
-    btnResetPin = "PIN மீட்டமை",
-    pinMismatchError = "PIN மற்றும் உறுதிப்படுத்தல் PIN பொருந்தவில்லை.",
-    pinTooShortError = "PIN குறைந்தது 4 இலக்கங்கள் இருக்க வேண்டும்.",
-    pinInvalidError = "தவறான நிர்வாக PIN.",
-    pinResetFailedError = "பதில் அல்லது மீட்பு குறியீடு தவறானது.",
-    pinSavedToast = "நிர்வாக PIN புதுப்பிக்கப்பட்டது",
-    pinResetSuccessToast = "நிர்வாக PIN மீட்டமைக்கப்பட்டது",
-    languageSettingsTitle = "மொழி அமைப்புகள்",
-    languageSettingsSubtitle = "வாசிப்பு மற்றும் குரல் மொழியைத் தேர்ந்தெடுக்கவும்",
-    btnTestVoice = "குரலைச் சோதி",
-    ttsAvailableMsgTemplate = "%s குரல் இந்த சாதனத்தில் தயாராக உள்ளது.",
-    ttsUnavailableFallbackTemplate = "%s குரல் இந்த சாதனத்தில் இல்லை. திரை %s இல் உள்ளது.",
-    settingLargeTextTitle = "பெரிய எழுத்து",
-    settingLargeTextSubtitle = "எளிதில் பார்க்க பெரிய எழுத்துக்கள்",
-    settingVoiceTitle = "குரல் நினைவூட்டல்",
-    settingVoiceSubtitle = "மருந்து, பெட்டி & உணவு நேரம் சொல்லும்",
-    settingBackgroundAlarmsTitle = "ஆஃப்லைன் பின்னணி அலாரம்",
-    settingBackgroundAlarmsSubtitle = "செயலி மூடியிருந்தாலும் அலாரம் ஒலிக்கும்",
-    settingHideMedNamesTitle = "மருந்து பெயர்களை மறை",
-    settingHideMedNamesSubtitle = "மருந்து படம், நிறம் & நேரம் மட்டும் காட்டு",
-    btnTestBackgroundReminder = "சோதனை நினைவூட்டல் (5 வினாடி)",
-    aboutMediMitraTitle = "மெடிமித்ரா பற்றி",
-    btnViewSplashScreen = "வரவேற்புத் திரை",
-    formTablet = "மாத்திரை",
-    formCapsule = "கேப்சூல்",
-    formSyrup = "சிரப்",
-    formInjection = "ஊசி",
-    formDrops = "சொட்டு",
-    formInhaler = "இன்ஹேலர்",
-    formOther = "மற்றவை",
-    weekdayMon = "திங்",
-    weekdayTue = "செவ்",
-    weekdayWed = "புத",
-    weekdayThu = "வியா",
-    weekdayFri = "வெள்",
-    weekdaySat = "சனி",
-    weekdaySun = "ஞாயி",
-    msgSwitchedPatientTemplate = "செயலில் உள்ள நோயாளி: %s",
-    msgSavedPatientTemplate = "%s விவரம் சேமிக்கப்பட்டது",
-    msgDeletedPatient = "நோயாளி நீக்கப்பட்டார்",
-    msgLanguageSetTemplate = "மொழி %s ஆக மாற்றப்பட்டது",
-    msgRecordedTakenTemplate = "பதிவு: %s எடுக்கப்பட்டது",
-    msgRemindLater = "15 நிமிடங்களில் மீண்டும் நினைவூட்டுவோம்",
-    msgHelpRequestedTemplate = "%s க்கு உதவி கோரப்பட்டது",
-    msgAddedMedicineTemplate = "%2\$s க்கு %1\$s (%3\$s %4\$s) சேர்க்கப்பட்டது",
-    msgUpdatedMedicineTemplate = "%2\$s க்கு %1\$s புதுப்பிக்கப்பட்டது",
-    msgDeletedMedicineTemplate = "%2\$s க்கு %1\$s நீக்கப்பட்டது",
-    msgAlreadyConfirmedTakenTemplate = "%s ஏற்கனவே எடுக்கப்பட்டதாகப் பதிவு செய்யப்பட்டுள்ளது.",
-    msgTestReminderSet = "5 வினாடிகளில் சோதனை நினைவூட்டல் வரும்",
-    notifOpenBoxTemplate = "%s · %s. %s %s %s திறக்கவும்.",
-    notifPatientPrefixTemplate = "நோயாளி: %s",
-    notifBtnTaken = "எடுத்தேன்",
-    notifBtnLater = "15 நிமிடம்",
-    errMissingPatientName = "நோயாளியின் முழு பெயரை உள்ளிடவும்.",
-    errInvalidDob = "சரியான பிறந்த தேதியை (YYYY-MM-DD) உள்ளிடவும்.",
-    errMissingName = "மருந்தின் பெயரை உள்ளிடவும்.",
-    errMissingStrength = "மருந்து அளவை உள்ளிடவும்.",
-    errMissingDosage = "மருந்து அளவை உள்ளிடவும்.",
-    errInvalidStartDate = "சரியான தொடக்கத் தேதியை உள்ளிடவும்.",
-    errInvalidEndDate = "முடிவு தேதி தொடக்கத் தேதிக்குப் பின் இருக்க வேண்டும்.",
-    errMissingWeekdays = "குறைந்தது ஒரு நாளையாவது தேர்ந்தெடுக்கவும்.",
-    errInvalidInterval = "இடைவெளி குறைந்தது 1 நாளாக இருக்க வேண்டும்.",
-    errInvalidTimes = "குறைந்தது ஒரு நேரத்தையாவது சேர்க்கவும்.",
-    errDuplicateTimeInForm = "ஒரே நேரம் மீண்டும் உள்ளது.",
-    errMissingCustomFood = "மருத்துவரின் சிறப்பு அறிவுரையை உள்ளிடவும்.",
-    errDuplicateSchedule = "நகல் அட்டவணை: இந்த நேரத்தில் இந்த மருந்து ஏற்கனவே உள்ளது."
-)
-
-private val KANNADA_STRINGS = ENGLISH_STRINGS.copy(
-    appName = "ಮೆಡಿಮಿತ್ರ",
-    tagline = "ನಿಮ್ಮ ನಂಬಿಕೆಯ ಔಷಧಿ ಸಹಾಯಕ",
-    btnContinue = "ಮುಂದುವರಿಸಿ",
-    diceLogoContentDesc = "ಅಧಿಕೃತ DICE ಪ್ರೋಗ್ರಾಂ ಲೋಗೋ",
-    navHome = "ಮುಖಪುಟ",
-    navBox = "ಔಷಧಿ ಬಾಕ್ಸ್",
-    navHistory = "ಇತಿಹಾಸ",
-    navProfile = "ಪ್ರೊಫೈಲ್",
-    navLanguage = "ಭಾಷೆ",
-    onboardingWelcomeTitle = "ಮೆಡಿಮಿತ್ರಗೆ ಸ್ವಾಗತ",
-    onboardingWelcomeSubtitle = "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲದೆ ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕಾಗಿ ಸರಳ ಔಷಧಿ ಬಾಕ್ಸ್ ಮತ್ತು ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ.",
-    onboardingStepLanguageTitle = "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-    onboardingStepPinTitle = "ನಿರ್ವಹಣೆ PIN ಹೊಂದಿಸಿ",
-    onboardingStepPinSubtitle = "ರೋಗಿಗಳು ಮತ್ತು ಔಷಧಿಗಳನ್ನು ಬದಲಾಯಿಸಲು PIN ಅಗತ್ಯ. ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳಲು ರೋಗಿಗೆ PIN ಬೇಡ.",
-    onboardingStepPatientTitle = "ಮೊದಲ ರೋಗಿಯ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ",
-    onboardingStepPatientSubtitle = "ಮೊದಲ ರೋಗಿಯ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ. ಯಾವುದೇ ಮಾದರಿ ಔಷಧಿಗಳು ಇರುವುದಿಲ್ಲ.",
-    onboardingBtnGetStarted = "ಪ್ರಾರಂಭಿಸಿ",
-    onboardingBtnBack = "ಹಿಂದೆ",
-    onboardingBtnFinish = "ಉಳಿಸಿ & ತೆರೆಯಿರಿ",
-    greetingMorning = "ಶುಭೋದಯ, %s!",
-    greetingAfternoon = "ಶುಭ ಮಧ್ಯಾಹ್ನ, %s!",
-    greetingEvening = "ಶುಭ ಸಂಜೆ, %s!",
-    greetingNight = "ಶುಭ ರಾತ್ರಿ, %s!",
-    todayProgressTemplate = "%d/%d ಪೂರ್ಣಗೊಂಡಿದೆ",
-    switchPatientBtn = "ರೋಗಿಯನ್ನು ಬದಲಿಸಿ",
-    selectPatientTitle = "ರೋಗಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-    managePatientsBtn = "ರೋಗಿಗಳ ನಿರ್ವಹಣೆ",
-    addPatientBtn = "+ ರೋಗಿ ಸೇರಿಸಿ",
-    noPatientsYetTitle = "ಇನ್ನೂ ರೋಗಿಯ ಪ್ರೊಫೈಲ್ ಇಲ್ಲ",
-    noPatientsYetSubtitle = "ಪ್ರಾರಂಭಿಸಲು ಮೊದಲ ರೋಗಿಯನ್ನು ಸೇರಿಸಿ.",
-    currentMedicineHeader = "ಪ್ರಸ್ತುತ ಔಷಧಿ",
-    currentStatusDueNow = "ಈಗ ತೆಗೆದುಕೊಳ್ಳಬೇಕು",
-    currentStatusOverdue = "ತಡವಾಗಿದೆ",
-    currentStatusUpcoming = "ಮುಂದಿನ ಡೋಸ್",
-    allScheduledCompletedTitle = "ನಿಗದಿತ ಎಲ್ಲಾ ಔಷಧಿಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ",
-    allScheduledCompletedSubtitle = "ಇಂದಿನ ಎಲ್ಲಾ ಔಷಧಿಗಳನ್ನು ನೀವು ದೃಢೀಕರಿಸಿದ್ದೀರಿ.",
-    noScheduleTodayTitle = "ಇನ್ನೂ ಔಷಧಿ ವೇಳಾಪಟ್ಟಿ ಇಲ್ಲ",
-    noScheduleTodaySubtitle = "ಔಷಧಿ ಸೇರಿಸಲು ನಿರ್ವಹಣೆ PIN ಬಳಸಿ 'ಔಷಧಿ ಸೇರಿಸಿ' ಒತ್ತಿರಿ.",
-    simultaneousDosesTemplate = "%2\$s ಕ್ಕೆ %1\$d ಔಷಧಿಗಳು",
-    nextDoseAtTemplate = "ಮುಂದಿನ ಡೋಸ್ %s ಕ್ಕೆ",
-    patientHomeBoxPrompt = "ಔಷಧಿ ಬಾಕ್ಸ್‌ಗಳು",
-    tapTimeOfDay = "ಔಷಧಿಗಳನ್ನು ನೋಡಲು ಬಾಕ್ಸ್ ಒತ್ತಿರಿ",
-    hearInstructions = "ಸೂಚನೆಗಳನ್ನು ಕೇಳಿ",
-    hearShort = "ಕೇಳಿ",
-    openMedicineBtn = "ಔಷಧಿ ತೆರೆಯಿರಿ",
-    timeMorning = "ಬೆಳಿಗ್ಗೆ",
-    timeAfternoon = "ಮಧ್ಯಾಹ್ನ",
-    timeEvening = "ಸಂಜೆ",
-    timeNight = "ರಾತ್ರಿ",
-    colorYellow = "ಹಳದಿ",
-    colorPink = "ಗುಲಾಬಿ",
-    colorBlue = "ನೀಲಿ",
-    colorPurple = "ನೇರಳೆ",
-    boxWord = "ಬಾಕ್ಸ್",
-    sectionLabel = "ವಿಭಾಗ",
-    foodBeforeLabel = "ಊಟದ ಮೊದಲು",
-    foodBeforeNote = "ತಿನ್ನುವ ಮೊದಲು ತೆಗೆದುಕೊಳ್ಳಿ",
-    foodAfterLabel = "ಊಟದ ನಂತರ",
-    foodAfterNote = "ತಿಂದ ನಂತರ ತೆಗೆದುಕೊಳ್ಳಿ",
-    foodWithLabel = "ಊಟದ ಜೊತೆಗೆ",
-    foodWithNote = "ತಿನ್ನುವಾಗ ತೆಗೆದುಕೊಳ್ಳಿ",
-    foodEmptyLabel = "ಖಾಲಿ ಹೊಟ್ಟೆಯಲ್ಲಿ",
-    foodEmptyNote = "ಉಪಹಾರದ ಮೊದಲು",
-    foodAnyLabel = "ಯಾವಾಗ ಬೇಕಾದರೂ",
-    foodAnyNote = "ಊಟದ ಜೊತೆ ಅಥವಾ ಇಲ್ಲದೆ",
-    foodCustomLabel = "ವೈದ್ಯರ ವಿಶೇಷ ಸೂಚನೆ",
-    foodCustomNote = "ವೈದ್ಯರ ವಿಶೇಷ ಸೂಚನೆ ಪಾಲಿಸಿ",
-    statusDueNow = "ಈಗ ತೆಗೆದುಕೊಳ್ಳಬೇಕು",
-    statusTaken = "ತೆಗೆದುಕೊಂಡಿದ್ದಾರೆ",
-    statusRemindLater = "ನಂತರ ನೆನಪಿಸು",
-    statusMissed = "ತಪ್ಪಿದೆ",
-    statusHelpNeeded = "ಸಹಾಯ ಬೇಕು",
-    medicineTimeTitle = "ಔಷಧಿ ಸಮಯ",
-    noReminderSubtitle = "ಜ್ಞಾಪನೆ ಇಲ್ಲ",
-    allCompletedToday = "ನಿಗದಿತ ಎಲ್ಲಾ ಔಷಧಿಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ.",
-    hearReminderAgain = "ಮತ್ತೆ ಕೇಳಿ",
-    btnTaken = "ತೆಗೆದುಕೊಂಡೆ",
-    btnRemindMeLater = "ನಂತರ ನೆನಪಿಸಿ",
-    btnNeedHelp = "ಸಹಾಯ ಬೇಕು",
-    safetyBannerReminder = "ರೋಗಿ ದೃಢೀಕರಣ ಮಾತ್ರ · ತಪ್ಪಿದ ಡೋಸ್ ಎರಡು ಪಟ್ಟು ಮಾಡಬೇಡಿ.",
-    helpDialogTitle = "ಸಹಾಯ ಬೇಕು",
-    helpDialogSubtitleTemplate = "ತುರ್ತು ಸಂಪರ್ಕ: %s (%s)",
-    helpNoEmergencyContact = "ಈ ರೋಗಿಗೆ ತುರ್ತು ಫೋನ್ ಸಂಖ್ಯೆ ಉಳಿಸಿಲ್ಲ.",
-    helpReasonBox = "ಔಷಧಿ ಬಾಕ್ಸ್ ತೆರೆಯಲು ಆಗುತ್ತಿಲ್ಲ",
-    helpReasonFood = "ಊಟದ ಸಮಯ ಖಚಿತವಾಗಿಲ್ಲ",
-    helpReasonDizzy = "ತಲೆಸುತ್ತು ಅಥವಾ ಅಸ್ವಸ್ಥತೆ ಇದೆ",
-    callEmergencyContactBtn = "ತುರ್ತು ಸಂಖ್ಯೆಗೆ ಕರೆ ಮಾಡಿ",
-    btnCancel = "ರದ್ದು",
-    myMedicineBoxTitle = "ನನ್ನ ಔಷಧಿ ಬಾಕ್ಸ್",
-    hearBoxGuide = "ಬಾಕ್ಸ್ ಮಾರ್ಗದರ್ಶಿ ಕೇಳಿ",
-    boxTapPrompt = "ಔಷಧಿಗಳನ್ನು ನೋಡಲು ಮೇಲಿನ ಬಾಕ್ಸ್ ಒತ್ತಿರಿ.",
-    noMedicinesInSectionTemplate = "%s ಅವರಿಗೆ ಈ ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಔಷಧಿಗಳಿಲ್ಲ.",
-    addMedicineBtn = "+ ಔಷಧಿ ಸೇರಿಸಿ",
-    manageMedicinesBtn = "ಔಷಧಿ ನಿರ್ವಹಣೆ",
-    btnClose = "ಮುಚ್ಚಿ",
-    medicineHistoryTitle = "ಔಷಧಿ ಇತಿಹಾಸ",
-    intakeLogSubtitleTemplate = "%s · ದಾಖಲೆಗಳು",
-    hearHistoryGuide = "ಇತಿಹಾಸ ಕೇಳಿ",
-    safetyBannerHistory = "ತಪ್ಪಿದ ಡೋಸ್ ಅನ್ನು ಎಂದಿಗೂ ದ್ವಿಗುಣಗೊಳಿಸಬೇಡಿ.",
-    metricTakenTitle = "ತೆಗೆದುಕೊಂಡವು",
-    metricPatientConfirmation = "ರೋಗಿ ದೃಢೀಕರಣ",
-    metricLaterMissedTitle = "ನಂತರ / ತಪ್ಪಿದವು",
-    metricHelpAlertsLabel = "ಸಹಾಯ / ಮುಂದೂಡಿದೆ",
-    noHistoryRecordedTemplate = "%s ಅವರಿಗೆ ಇನ್ನೂ ಇತಿಹಾಸವಿಲ್ಲ.",
-    historyConfirmedByTemplate = "ದೃಢೀಕರಿಸಲಾಗಿದೆ · %s",
-    historySnoozedByTemplate = "ನಂತರ ನೆನಪಿಸು · %s",
-    historyHelpByTemplate = "ಸಹಾಯ ಕೇಳಲಾಗಿದೆ: %s",
-    historyMissedNote = "ಡಬಲ್ ಡೋಸ್ ಬೇಡ",
-    profileSettingsTitle = "ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
-    patientFormAddTitle = "ರೋಗಿ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ",
-    patientFormEditTitle = "ರೋಗಿ ವಿವರ ತಿದ್ದುಪಡಿ",
-    patientFullNameLabel = "ರೋಗಿಯ ಪೂರ್ಣ ಹೆಸರು *",
-    patientDobLabel = "ಜನ್ಮ ದಿನಾಂಕ (YYYY-MM-DD) *",
-    patientDobPlaceholder = "ಉದಾ. 1954-06-15",
-    calculatedAgeTemplate = "ವಯಸ್ಸು: %d ವರ್ಷಗಳು",
-    genderLabel = "ಲಿಂಗ",
-    genderMale = "ಪುರುಷ",
-    genderFemale = "ಮಹಿಳೆ",
-    genderOther = "ಇತರೆ",
-    bloodGroupOptionalLabel = "ರಕ್ತದ ಗುಂಪು (ಐಚ್ಛಿಕ)",
-    bloodGroupUnspecified = "ನಮೂದಿಸಿಲ್ಲ",
-    emergencyContactNameLabel = "ತುರ್ತು ಸಂಪರ್ಕದ ಹೆಸರು *",
-    emergencyContactPhoneLabel = "ತುರ್ತು ಸಂಪರ್ಕ ಸಂಖ್ಯೆ *",
-    preferredLanguageLabel = "ಆದ್ಯತೆಯ ಭಾಷೆ",
-    patientPhotoSectionTitle = "ರೋಗಿಯ ಭಾವಚಿತ್ರ",
-    patientPhotoHint = "ಮುಖಪುಟದ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಕಾಣುವ ಫೋಟೋ ಸೇರಿಸಿ.",
-    btnTakePhoto = "ಫೋಟೋ ತೆಗೆಯಿರಿ",
-    btnUploadPhoto = "ಫೋಟೋ ಆರಿಸಿ",
-    btnRemovePhoto = "ಫೋಟೋ ತೆಗೆಯಿರಿ",
-    btnSavePatient = "ಪ್ರೊಫೈಲ್ ಉಳಿಸಿ",
-    deletePatientBtn = "ರೋಗಿಯನ್ನು ಅಳಿಸಿ",
-    deletePatientDialogTitle = "ರೋಗಿಯನ್ನು ಅಳಿಸಿ",
-    deletePatientQuestion = "ನೀವು ಖಚಿತವಾಗಿ ಈ ರೋಗಿಯನ್ನು ಅಳಿಸಲು ಬಯಸುವಿರಾ?",
-    deletePatientWarning = "ಈ ಸಾಧನದಲ್ಲಿರುವ ಈ ರೋಗಿಯ ಎಲ್ಲಾ ಔಷಧಿಗಳು ಮತ್ತು ಇತಿಹಾಸ ಅಳಿಸಲ್ಪಡುತ್ತದೆ.",
-    manageMedicinesTitle = "ಔಷಧಿ ನಿರ್ವಹಣೆ",
-    addMedicineTitle = "ಔಷಧಿ ಸೇರಿಸಿ",
-    editMedicineTitle = "ಔಷಧಿ ತಿದ್ದುಪಡಿ",
-    medicinePhotoLabel = "ಔಷಧಿ ಸ್ಟ್ರಿಪ್ / ಬಾಟಲ್ ಫೋಟೋ *",
-    medicinePreviewFallback = "ಔಷಧಿ ಫೋಟೋ",
-    defaultStripLookLabel = "ಅಥವಾ ಮಾದರಿ ನೋಟ ಆರಿಸಿ:",
-    medicineNameLabel = "ಔಷಧಿ ಹೆಸರು *",
-    medicineNamePlaceholder = "ಉದಾ. Metformin ER",
-    strengthLabel = "ಶಕ್ತಿ (Strength) *",
-    strengthPlaceholder = "ಉದಾ. 500 mg",
-    dosageLabel = "ಪ್ರಮಾಣ *",
-    dosagePlaceholder = "ಉದಾ. 1 ಮಾತ್ರೆ",
-    medicineFormLabel = "ಔಷಧಿ ರೂಪ *",
-    reminderTimeLabel = "ಸಮಯ",
-    timeAndBoxSectionLabel = "ಸಮಯ ಮತ್ತು ಬಾಕ್ಸ್ ವಿಭಾಗ",
-    foodTimingInstructionLabel = "ಊಟದ ಸಮಯ ಸೂಚನೆ",
-    chooseFoodTimingDesc = "ಊಟದ ಸಮಯ ಆರಿಸಿ",
-    customFoodInstructionLabel = "ವೈದ್ಯರ ವಿಶೇಷ ಸೂಚನೆ *",
-    customFoodInstructionPlaceholder = "ಉದಾ. ರಾತ್ರಿ ಊಟದ 30 ನಿಮಿಷ ನಂತರ",
-    startDateLabel = "ಪ್ರಾರಂಭ ದಿನಾಂಕ *",
-    endDateLabel = "ಕೊನೆಯ ದಿನಾಂಕ",
-    ongoingTreatmentLabel = "ನಿರಂತರ ಚಿಕಿತ್ಸೆ",
-    scheduleTypeLabel = "ವೇಳಾಪಟ್ಟಿ ಪ್ರಕಾರ *",
-    scheduleTypeEveryDay = "ಪ್ರತಿದಿನ",
-    scheduleTypeWeekdays = "ಆಯ್ದ ದಿನಗಳು",
-    scheduleTypeCustom = "ವಿಶೇಷ ಪುನರಾವರ್ತನೆ",
-    customIntervalDaysLabel = "ಪ್ರತಿ ಎಷ್ಟು ದಿನಗಳಿಗೆ",
-    weekdaysLabel = "ದಿನಗಳನ್ನು ಆರಿಸಿ *",
-    scheduledTimesLabel = "ನಿಗದಿತ ಸಮಯಗಳು *",
-    addTimeSlotBtn = "+ ಸಮಯ ಸೇರಿಸಿ",
-    removeTimeSlotBtn = "ತೆಗೆಯಿರಿ",
-    reminderRepeatLabel = "ದೃಢೀಕರಿಸದಿದ್ದರೆ ಮತ್ತೆ ನೆನಪಿಸಿ",
-    repeatNoneLabel = "ಪುನರಾವರ್ತನೆ ಇಲ್ಲ",
-    repeatEvery10Label = "ಪ್ರತಿ 10 ನಿಮಿಷಕ್ಕೆ",
-    repeatEvery15Label = "ಪ್ರತಿ 15 ನಿಮಿಷಕ್ಕೆ",
-    additionalInstructionsLabel = "ಹೆಚ್ಚುವರಿ ಸೂಚನೆಗಳು (ಐಚ್ಛಿಕ)",
-    additionalInstructionsPlaceholder = "ಉದಾ. ಒಂದು ಗ್ಲಾಸ್ ನೀರಿನೊಂದಿಗೆ",
-    prescriptionRefLabel = "ಚೀಟಿ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)",
-    doctorNameLabel = "ವೈದ್ಯರ ಹೆಸರು (ಐಚ್ಛಿಕ)",
-    saveToBoxBtnTemplate = "%s %s (%s) ಗೆ ಉಳಿಸಿ",
-    btnUpdateMedicine = "ಬದಲಾವಣೆ ಉಳಿಸಿ",
-    btnEdit = "ತಿದ್ದುಪಡಿ",
-    btnDelete = "ಅಳಿಸಿ",
-    deleteMedDialogTitle = "ಔಷಧಿ ಅಳಿಸಿ",
-    deleteMedQuestion = "ನೀವು ಖಚಿತವಾಗಿ ಈ ಔಷಧಿಯನ್ನು ಅಳಿಸಲು ಬಯಸುವಿರಾ?",
-    deleteMedPatientLabel = "ರೋಗಿ",
-    deleteMedNameLabel = "ಔಷಧಿ",
-    deleteMedStrengthLabel = "ಶಕ್ತಿ",
-    deleteMedDoctorWarning = "ಔಷಧಿಯನ್ನು ಅಳಿಸುವುದರಿಂದ ಭವಿಷ್ಯದ ಜ್ಞಾಪನೆಗಳು ಮಾತ್ರ ನಿಲ್ಲುತ್ತವೆ.",
-    btnConfirmDelete = "ಅಳಿಸಿ",
-    btnCancelUpper = "ರದ್ದು",
-    foodTimingTitle = "ಊಟದ ಸಮಯ",
-    foodTimingSubtitle = "ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳುವ ಸಮಯ ಆರಿಸಿ",
-    confirmFoodTimingTemplate = "ದೃಢೀಕರಿಸಿ: %s",
-    pinProtectionTitle = "ಸ್ಥಳೀಯ ನಿರ್ವಹಣೆ PIN",
-    pinUnlockedBadge = "ತೆರೆದಿದೆ",
-    pinLockedBadge = "ಲಾಕ್ ಆಗಿದೆ",
-    lockManagementBtn = "ನಿರ್ವಹಣೆ ಲಾಕ್ ಮಾಡಿ",
-    unlockManagementTitle = "ನಿರ್ವಹಣೆ PIN ನಮೂದಿಸಿ",
-    unlockManagementSubtitle = "ರೋಗಿ ಅಥವಾ ಔಷಧಿಗಳನ್ನು ಬದಲಾಯಿಸಲು ನಿರ್ವಹಣೆ PIN ಅಗತ್ಯ.",
-    pinLabel = "ನಿರ್ವಹಣೆ PIN (4+ ಅಂಕೆಗಳು) *",
-    newPinLabel = "ಹೊಸ PIN (4+ ಅಂಕೆಗಳು)",
-    confirmPinLabel = "PIN ದೃಢೀಕರಿಸಿ *",
-    currentPinLabel = "ಪ್ರಸ್ತುತ PIN",
-    unlockBtn = "ತೆರೆಯಿರಿ",
-    forgotPinBtn = "PIN ಮರೆತಿರಾ? ಆಫ್‌ಲೈನ್ ಮರುಹೊಂದಿಸಿ",
-    changePinBtn = "PIN ಬದಲಿಸಿ / ಮರುಹೊಂದಿಸಿ",
-    recoveryCodeTitle = "ನಿಮ್ಮ ಆಫ್‌ಲೈನ್ ರಿಕವರಿ ಕೋಡ್ ಉಳಿಸಿ",
-    recoveryCodeNotice = "ಈ ಕೋಡ್ ಅನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಬರೆದಿಡಿ. PIN ಮರೆತಾಗ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಮರುಹೊಂದಿಸಬಹುದು.",
-    recoveryCodeLabel = "ಆಫ್‌ಲೈನ್ ರಿಕವರಿ ಕೋಡ್",
-    securityQuestionLabel = "ಭದ್ರತಾ ಪ್ರಶ್ನೆ *",
-    securityQuestions = listOf(
-        "ನಿಮ್ಮ ಹುಟ್ಟೂರಿನ ಹೆಸರೇನು?",
-        "ನಿಮ್ಮ ಮೊದಲ ಶಾಲೆಯ ಹೆಸರೇನು?",
-        "ನಿಮ್ಮ ನೆಚ್ಚಿನ ಬಣ್ಣ ಅಥವಾ ಹಣ್ಣು ಯಾವುದು?"
-    ),
-    securityAnswerLabel = "ಭದ್ರತಾ ಉತ್ತರ *",
-    resetPinTitle = "ಆಫ್‌ಲೈನ್ PIN ಮರುಹೊಂದಿಸಿ",
-    resetViaQuestionTab = "ಭದ್ರತಾ ಪ್ರಶ್ನೆ",
-    resetViaRecoveryCodeTab = "ರಿಕವರಿ ಕೋಡ್",
-    btnResetPin = "PIN ಮರುಹೊಂದಿಸಿ",
-    pinMismatchError = "PIN ಮತ್ತು ದೃಢೀಕರಣ PIN ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.",
-    pinTooShortError = "PIN ಕನಿಷ್ಠ 4 ಅಂಕೆಗಳು ಇರಬೇಕು.",
-    pinInvalidError = "ತಪ್ಪಾದ ನಿರ್ವಹಣೆ PIN.",
-    pinResetFailedError = "ಉತ್ತರ ಅಥವಾ ರಿಕವರಿ ಕೋಡ್ ತಪ್ಪಾಗಿದೆ.",
-    pinSavedToast = "ನಿರ್ವಹಣೆ PIN ನವೀಕರಿಸಲಾಗಿದೆ",
-    pinResetSuccessToast = "ನಿರ್ವಹಣೆ PIN ಮರುಹೊಂದಿಸಲಾಗಿದೆ",
-    languageSettingsTitle = "ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
-    languageSettingsSubtitle = "ಓದಲು ಮತ್ತು ಧ್ವನಿ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-    btnTestVoice = "ಧ್ವನಿ ಪರೀಕ್ಷಿಸಿ",
-    ttsAvailableMsgTemplate = "%s ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಸಿದ್ಧವಾಗಿದೆ.",
-    ttsUnavailableFallbackTemplate = "%s ಧ್ವನಿ ಈ ಸಾಧನದಲ್ಲಿ ಇಲ್ಲ. ಪರದೆ %s ನಲ್ಲಿ ಇದೆ.",
-    settingLargeTextTitle = "ದೊಡ್ಡ ಅಕ್ಷರಗಳು",
-    settingLargeTextSubtitle = "ಸುಲಭವಾಗಿ ಓದಲು ದೊಡ್ಡ ಫಾಂಟ್",
-    settingVoiceTitle = "ಧ್ವನಿ ಜ್ಞಾಪನೆಗಳು",
-    settingVoiceSubtitle = "ಔಷಧಿ, ಬಾಕ್ಸ್ ಮತ್ತು ಊಟದ ಸಮಯ ಹೇಳುತ್ತದೆ",
-    settingBackgroundAlarmsTitle = "ಆಫ್‌ಲೈನ್ ಹಿನ್ನೆಲೆ ಜ್ಞಾಪನೆಗಳು",
-    settingBackgroundAlarmsSubtitle = "ಆ್ಯಪ್ ಮುಚ್ಚಿದ್ದರೂ ಅಲಾರಂ ಬಾರಿಸುತ್ತದೆ",
-    settingHideMedNamesTitle = "ಔಷಧಿ ಹೆಸರು ಮರೆಮಾಡಿ",
-    settingHideMedNamesSubtitle = "ಫೋಟೋ, ಬಣ್ಣ ಮತ್ತು ಸಮಯ ಮಾತ್ರ ತೋರಿಸಿ",
-    btnTestBackgroundReminder = "ಪರೀಕ್ಷಾ ಜ್ಞಾಪನೆ (5ಸೆ)",
-    aboutMediMitraTitle = "ಮೆಡಿಮಿತ್ರ ಬಗ್ಗೆ",
-    btnViewSplashScreen = "ಸ್ಪ್ಲಾಶ್ ಪರದೆ ನೋಡಿ",
-    formTablet = "ಮಾತ್ರೆ",
-    formCapsule = "ಕ್ಯಾಪ್ಸೂಲ್",
-    formSyrup = "ಸಿರಪ್",
-    formInjection = "ಇಂಜೆಕ್ಷನ್",
-    formDrops = "ಹನಿಗಳು",
-    formInhaler = "ಇನ್ಹೇಲರ್",
-    formOther = "ಇತರೆ",
-    weekdayMon = "ಸೋಮ",
-    weekdayTue = "ಮಂಗಳ",
-    weekdayWed = "ಬುಧ",
-    weekdayThu = "ಗುರು",
-    weekdayFri = "ಶುಕ್ರ",
-    weekdaySat = "ಶನಿ",
-    weekdaySun = "ಭಾನು",
-    msgSwitchedPatientTemplate = "ಸಕ್ರಿಯ ರೋಗಿ: %s",
-    msgSavedPatientTemplate = "%s ಪ್ರೊಫೈಲ್ ಉಳಿಸಲಾಗಿದೆ",
-    msgDeletedPatient = "ರೋಗಿ ಪ್ರೊಫೈಲ್ ಅಳಿಸಲಾಗಿದೆ",
-    msgLanguageSetTemplate = "ಭಾಷೆಯನ್ನು %s ಗೆ ಬದಲಾಯಿಸಲಾಗಿದೆ",
-    msgRecordedTakenTemplate = "ದಾಖಲಾಗಿದೆ: %s ತೆಗೆದುಕೊಂಡಿದ್ದಾರೆ",
-    msgRemindLater = "15 ನಿಮಿಷಗಳಲ್ಲಿ ಮತ್ತೆ ನೆನಪಿಸುತ್ತೇವೆ",
-    msgHelpRequestedTemplate = "%s ಗಾಗಿ ಸಹಾಯ ದಾಖಲಾಗಿದೆ",
-    msgAddedMedicineTemplate = "%2\$s ಗಾಗಿ %1\$s (%3\$s %4\$s) ಸೇರಿಸಲಾಗಿದೆ",
-    msgUpdatedMedicineTemplate = "%2\$s ಗಾಗಿ %1\$s ನವೀಕರಿಸಲಾಗಿದೆ",
-    msgDeletedMedicineTemplate = "%2\$s ಗಾಗಿ %1\$s ಅಳಿಸಲಾಗಿದೆ",
-    msgAlreadyConfirmedTakenTemplate = "%s ಈಗಾಗಲೇ ದಾಖಲಾಗಿದೆ.",
-    msgTestReminderSet = "5 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಪರೀಕ್ಷಾ ಜ್ಞಾಪನೆ ಬರುತ್ತದೆ",
-    notifOpenBoxTemplate = "%s · %s. %s %s %s ತೆರೆಯಿರಿ.",
-    notifPatientPrefixTemplate = "ರೋಗಿ: %s",
-    notifBtnTaken = "ತೆಗೆದುಕೊಂಡೆ",
-    notifBtnLater = "15ನಿ ನಂತರ",
-    errMissingPatientName = "ದಯವಿಟ್ಟು ರೋಗಿಯ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
-    errInvalidDob = "ದಯವಿಟ್ಟು ಸರಿಯಾದ ಜನ್ಮ ದಿನಾಂಕ (YYYY-MM-DD) ನಮೂದಿಸಿ.",
-    errMissingName = "ದಯವಿಟ್ಟು ಔಷಧಿ ಹೆಸರು ನಮೂದಿಸಿ.",
-    errMissingStrength = "ದಯವಿಟ್ಟು ಔಷಧಿ ಶಕ್ತಿ ನಮೂದಿಸಿ.",
-    errMissingDosage = "ದಯವಿಟ್ಟು ಪ್ರಮಾಣ ನಮೂದಿಸಿ.",
-    errInvalidStartDate = "ಸರಿಯಾದ ಪ್ರಾರಂಭ ದಿನಾಂಕ ನಮೂದಿಸಿ.",
-    errInvalidEndDate = "ಕೊನೆಯ ದಿನಾಂಕ ಪ್ರಾರಂಭ ದಿನಾಂಕಕ್ಕಿಂತ ಮುಂಚೆ ಇರಬಾರದು.",
-    errMissingWeekdays = "ಕನಿಷ್ಠ ಒಂದು ದಿನವನ್ನು ಆರಿಸಿ.",
-    errInvalidInterval = "ದಿನಗಳ ಅಂತರ ಕನಿಷ್ಠ 1 ಇರಬೇಕು.",
-    errInvalidTimes = "ಕನಿಷ್ಠ ಒಂದು ಸಮಯವನ್ನು ಸೇರಿಸಿ.",
-    errDuplicateTimeInForm = "ಒಂದೇ ಸಮಯ ಎರಡು ಬಾರಿ ಇದೆ.",
-    errMissingCustomFood = "ವೈದ್ಯರ ವಿಶೇಷ ಸೂಚನೆ ನಮೂದಿಸಿ.",
-    errDuplicateSchedule = "ನಕಲಿ ವೇಳಾಪಟ್ಟಿ: ಈ ಸಮಯದಲ್ಲಿ ಈ ಔಷಧಿ ಈಗಾಗಲೇ ಇದೆ."
-)
+private val ENGLISH_STRINGS: AppStrings by lazy(LazyThreadSafetyMode.PUBLICATION) { buildEnglishStrings() }
+private val TELUGU_STRINGS: AppStrings by lazy(LazyThreadSafetyMode.PUBLICATION) { buildTeluguStrings() }
+private val TAMIL_STRINGS: AppStrings by lazy(LazyThreadSafetyMode.PUBLICATION) { buildTamilStrings() }
+private val KANNADA_STRINGS: AppStrings by lazy(LazyThreadSafetyMode.PUBLICATION) { buildKannadaStrings() }
 
 fun stringsFor(language: VoiceLanguage): AppStrings = when (language) {
     VoiceLanguage.ENGLISH -> ENGLISH_STRINGS
@@ -1584,3 +779,4 @@ fun visualStyleLabel(style: MedicineVisualStyle, language: VoiceLanguage): Strin
         MedicineVisualStyle.CAPSULE_STRIP -> "ಕ್ಯಾಪ್ಸೂಲ್‌ಗಳು"
     }
 }
+
