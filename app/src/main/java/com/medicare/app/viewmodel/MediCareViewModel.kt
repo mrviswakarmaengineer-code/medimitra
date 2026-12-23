@@ -47,3 +47,5 @@ data class PatientProfileDraft(
     val emergencyContactName: String,
     val emergencyContactPhone: String,
     val preferredLanguage: VoiceLanguage,
+    val photoUri: String? = null
+)
