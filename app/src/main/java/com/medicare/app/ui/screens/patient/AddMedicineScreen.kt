@@ -435,7 +435,7 @@ fun AddMedicineScreen(
                                             weekdays = if (chosen) weekdays - day else weekdays + day
                                             onClearValidationError()
                                         },
-                                        label = { Text(strings.weekdayLabel(day)) }
+                                        label = { Text(strings.weekdayShortName(day)) }
                                     )
                                 }
                             }
